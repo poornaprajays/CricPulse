@@ -189,21 +189,45 @@ function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
   return w.SpeechRecognition || w.webkitSpeechRecognition || null;
 }
 
-function getDefaultEndpoints(): { apiBase: string; wsBase: string } {
-  const configuredApi = getEnv("VITE_KRIKBUZZ_API_URL");
-  const configuredWs = getEnv("VITE_KRIKBUZZ_WS_URL");
-  if (configuredApi) {
-    const cleanApi = configuredApi.replace(/\/$/, "");
-    const derivedWs = configuredWs || cleanApi.replace(/^http/i, "ws");
-    return { apiBase: cleanApi, wsBase: derivedWs.replace(/\/$/, "") };
-  }
-  const defaultHost =
+function getDefaultEndpoints(): { apiBase: string; wsBase: string; isHttpsOrigin: boolean } {
+  const isHttpsOrigin =
+    typeof window !== "undefined" && window.location.protocol === "https:";
+  const hostname =
     typeof window !== "undefined" && window.location.hostname
       ? window.location.hostname
       : "localhost";
-  const apiBase = `http://${defaultHost}:4000`;
-  const wsBase = configuredWs || `ws://${defaultHost}:4000`;
-  return { apiBase, wsBase };
+  const isLocalHost =
+    hostname === "localhost" ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]" ||
+    hostname === "::1";
+
+  const configuredApi = getEnv("VITE_KRIKBUZZ_API_URL").trim();
+  const configuredWs = getEnv("VITE_KRIKBUZZ_WS_URL").trim();
+
+  if (configuredApi) {
+    let cleanApi = configuredApi.replace(/\/$/, "");
+    if (isHttpsOrigin && /^http:\/\//i.test(cleanApi)) {
+      cleanApi = cleanApi.replace(/^http:\/\//i, "https://");
+    }
+    let derivedWs = configuredWs || cleanApi.replace(/^http/i, "ws");
+    derivedWs = derivedWs.replace(/\/$/, "");
+    if (isHttpsOrigin && /^ws:\/\//i.test(derivedWs)) {
+      derivedWs = derivedWs.replace(/^ws:\/\//i, "wss://");
+    }
+    return { apiBase: cleanApi, wsBase: derivedWs, isHttpsOrigin };
+  }
+
+  // On local HTTP dev, automatically connect to the local backend on port 4000.
+  if (!isHttpsOrigin && isLocalHost) {
+    const apiBase = `http://${hostname}:4000`;
+    const wsBase = configuredWs || `ws://${hostname}:4000`;
+    return { apiBase, wsBase, isHttpsOrigin };
+  }
+
+  // On deployed HTTPS static hosts (e.g. Netlify) without VITE_KRIKBUZZ_API_URL,
+  // never fall back to insecure http://host:4000 or ws://host:4000 (which throws SecurityError).
+  return { apiBase: "", wsBase: "", isHttpsOrigin };
 }
 
 function getTeamCode(name: string): string {
@@ -524,6 +548,13 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   const fetchInitialData = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
+    if (!apiBase) {
+      setLoading(false);
+      setLoadError(
+        "Backend API URL is not configured for this deployment. Set VITE_KRIKBUZZ_API_URL to your HTTPS backend (e.g. https://krikbuzz-server.onrender.com) in Netlify Environment Variables and redeploy.",
+      );
+      return;
+    }
     try {
       const [mRes, bRes, lRes, cRes] = await Promise.all([
         fetch(`${apiBase}/api/matches/${encodeURIComponent(matchId)}`),
@@ -606,7 +637,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   }, [fetchInitialData]);
 
   const fetchMyPredictions = useCallback(async () => {
-    if (!token) {
+    if (!token || !apiBase) {
       setMyPredictions([]);
       return;
     }
@@ -632,7 +663,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   }, [fetchMyPredictions]);
 
   useEffect(() => {
-    if (typeof WebSocket === "undefined") return;
+    if (typeof WebSocket === "undefined" || !wsBase) return;
+    const isHttpsPage =
+      typeof window !== "undefined" && window.location.protocol === "https:";
+    // Never attempt an insecure ws:// connection from an HTTPS page (throws SecurityError).
+    if (isHttpsPage && /^ws:\/\//i.test(wsBase)) return;
+
     let active = true;
     let socket: WebSocket | null = null;
     let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -641,7 +677,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       if (!active) return;
       const since = lastSeqRef.current;
       const url = `${wsBase}/ws?matchId=${encodeURIComponent(matchId)}&since=${since}`;
-      socket = new WebSocket(url);
+      try {
+        socket = new WebSocket(url);
+      } catch {
+        setWsConnected(false);
+        return;
+      }
 
       socket.onopen = () => {
         if (!active) return;

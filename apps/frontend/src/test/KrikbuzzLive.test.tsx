@@ -169,4 +169,27 @@ describe("KrikbuzzLive component", () => {
     });
     expect(screen.getByText("18/1")).toBeInTheDocument();
   });
+
+  it("refuses insecure ws:// connections on HTTPS pages without crashing", async () => {
+    const wsSpy = vi.fn();
+    globalThis.WebSocket = wsSpy as unknown as typeof WebSocket;
+
+    const origLocation = window.location;
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { ...origLocation, protocol: "https:", hostname: "kricbuzzlive.netlify.app" },
+    });
+    try {
+      render(<KrikbuzzLive />);
+      await waitFor(() => {
+        expect(screen.getByText(/VITE_KRIKBUZZ_API_URL/i)).toBeInTheDocument();
+      });
+      expect(wsSpy).not.toHaveBeenCalled();
+    } finally {
+      Object.defineProperty(window, "location", {
+        configurable: true,
+        value: origLocation,
+      });
+    }
+  });
 });
