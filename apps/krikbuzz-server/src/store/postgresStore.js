@@ -205,13 +205,14 @@ function createPostgresStore(databaseUrl) {
 
         await client.query(
           `INSERT INTO kb_balls
-           (match_id, seq, innings, over_num, ball_in_over, batter, non_striker, bowler,
+           (match_id, seq, cycle, innings, over_num, ball_in_over, batter, non_striker, bowler,
             runs_batter, runs_extra, extra_type, is_legal, is_wicket, wicket_type, fielder,
             commentary, total_runs, total_wickets, legal_balls, overs, run_rate)
-           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)`,
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)`,
           [
             b.match_id,
             b.seq,
+            Number(b.cycle) || 1,
             b.innings,
             b.over_num,
             b.ball_in_over,
@@ -235,18 +236,19 @@ function createPostgresStore(databaseUrl) {
         );
 
         let scoredPredictions = [];
+        const currentCycle = Number(b.cycle) || 1;
         if (result.overCompleted) {
           const sumRes = await client.query(
             `SELECT COALESCE(SUM(runs_batter + runs_extra), 0) AS actual_runs
              FROM kb_balls
-             WHERE match_id = $1 AND innings = $2 AND over_num = $3`,
-            [matchId, result.completedOverInnings, result.completedOverNum],
+             WHERE match_id = $1 AND cycle = $2 AND innings = $3 AND over_num = $4`,
+            [matchId, currentCycle, result.completedOverInnings, result.completedOverNum],
           );
           const actualRuns = Number(sumRes.rows[0]?.actual_runs || 0);
           const predRes = await client.query(
             `SELECT * FROM kb_predictions
-             WHERE match_id = $1 AND innings = $2 AND over_num = $3 AND scored = FALSE`,
-            [matchId, result.completedOverInnings, result.completedOverNum],
+             WHERE match_id = $1 AND cycle = $2 AND innings = $3 AND over_num = $4 AND scored = FALSE`,
+            [matchId, currentCycle, result.completedOverInnings, result.completedOverNum],
           );
           for (const p of predRes.rows) {
             const pts = scorePrediction(p.bucket, actualRuns);
@@ -277,17 +279,23 @@ function createPostgresStore(databaseUrl) {
         err.statusCode = 404;
         throw err;
       }
-      if (isOverLocked(mRes.rows[0], innings, over)) {
+      const match = mRes.rows[0];
+      const cycle = Number(match.cycle) || 1;
+      const ballCheck = await pool.query(
+        "SELECT 1 FROM kb_balls WHERE match_id = $1 AND cycle = $2 AND innings = $3 AND over_num = $4 LIMIT 1",
+        [matchId, cycle, Number(innings), Number(over)],
+      );
+      if (isOverLocked(match, innings, over, ballCheck.rows.length > 0)) {
         const err = new Error(`Predictions are locked for innings ${innings}, over ${over}`);
         err.statusCode = 409;
         throw err;
       }
       try {
         const res = await pool.query(
-          `INSERT INTO kb_predictions (id, match_id, user_id, user_name, innings, over_num, bucket)
-           VALUES ($1,$2,$3,$4,$5,$6,$7)
+          `INSERT INTO kb_predictions (id, match_id, user_id, user_name, cycle, innings, over_num, bucket)
+           VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
            RETURNING *`,
-          [crypto.randomUUID(), matchId, user.id, user.name, Number(innings), Number(over), bucket],
+          [crypto.randomUUID(), matchId, user.id, user.name, cycle, Number(innings), Number(over), bucket],
         );
         return res.rows[0];
       } catch (err) {

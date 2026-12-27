@@ -174,11 +174,13 @@ function createMemoryStore({ dataFile = "" } = {}) {
       if (!state.balls[matchId]) state.balls[matchId] = [];
       state.balls[matchId].push(result.ball);
 
-      // Score predictions synchronously when an over finishes
+      // Score predictions synchronously when an over finishes (scoped to current cycle)
       let scoredPredictions = [];
+      const currentCycle = Number(result.ball.cycle) || Number(result.nextMatch.cycle) || 1;
       if (result.overCompleted) {
         const overBalls = state.balls[matchId].filter(
           (b) =>
+            (Number(b.cycle) || 1) === currentCycle &&
             Number(b.innings) === Number(result.completedOverInnings) &&
             Number(b.over_num) === Number(result.completedOverNum),
         );
@@ -189,6 +191,7 @@ function createMemoryStore({ dataFile = "" } = {}) {
         for (const p of state.predictions) {
           if (
             p.match_id === matchId &&
+            (Number(p.cycle) || 1) === currentCycle &&
             Number(p.innings) === Number(result.completedOverInnings) &&
             Number(p.over_num) === Number(result.completedOverNum) &&
             !p.scored
@@ -213,7 +216,14 @@ function createMemoryStore({ dataFile = "" } = {}) {
         err.statusCode = 404;
         throw err;
       }
-      if (isOverLocked(match, innings, over)) {
+      const cycle = Number(match.cycle) || 1;
+      const hasBallInTargetOver = (state.balls[matchId] || []).some(
+        (b) =>
+          (Number(b.cycle) || 1) === cycle &&
+          Number(b.innings) === Number(innings) &&
+          Number(b.over_num) === Number(over),
+      );
+      if (isOverLocked(match, innings, over, hasBallInTargetOver)) {
         const err = new Error(`Predictions are locked for innings ${innings}, over ${over}`);
         err.statusCode = 409;
         throw err;
@@ -222,6 +232,7 @@ function createMemoryStore({ dataFile = "" } = {}) {
         (p) =>
           p.match_id === matchId &&
           p.user_id === user.id &&
+          (Number(p.cycle) || 1) === cycle &&
           Number(p.innings) === Number(innings) &&
           Number(p.over_num) === Number(over),
       );
@@ -235,6 +246,7 @@ function createMemoryStore({ dataFile = "" } = {}) {
         match_id: matchId,
         user_id: user.id,
         user_name: user.name,
+        cycle,
         innings: Number(innings),
         over_num: Number(over),
         bucket,

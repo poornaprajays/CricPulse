@@ -38,6 +38,7 @@ CREATE TABLE IF NOT EXISTS kb_matches (
 CREATE TABLE IF NOT EXISTS kb_balls (
     match_id TEXT NOT NULL REFERENCES kb_matches(id) ON DELETE CASCADE,
     seq INT NOT NULL,
+    cycle INT NOT NULL DEFAULT 1,
     innings INT NOT NULL,
     over_num INT NOT NULL,
     ball_in_over INT NOT NULL,
@@ -61,14 +62,17 @@ CREATE TABLE IF NOT EXISTS kb_balls (
     PRIMARY KEY (match_id, seq)
 );
 
+ALTER TABLE kb_balls ADD COLUMN IF NOT EXISTS cycle INT NOT NULL DEFAULT 1;
+
 CREATE INDEX IF NOT EXISTS idx_kb_balls_match_innings_over
-    ON kb_balls (match_id, innings, over_num);
+    ON kb_balls (match_id, cycle, innings, over_num);
 
 CREATE TABLE IF NOT EXISTS kb_predictions (
     id TEXT PRIMARY KEY,
     match_id TEXT NOT NULL REFERENCES kb_matches(id) ON DELETE CASCADE,
     user_id TEXT NOT NULL REFERENCES kb_users(id) ON DELETE CASCADE,
     user_name VARCHAR(120) NOT NULL,
+    cycle INT NOT NULL DEFAULT 1,
     innings INT NOT NULL,
     over_num INT NOT NULL,
     bucket VARCHAR(10) NOT NULL CHECK (bucket IN ('0-5', '6-10', '11+')),
@@ -76,11 +80,13 @@ CREATE TABLE IF NOT EXISTS kb_predictions (
     points INT NOT NULL DEFAULT 0,
     scored BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (match_id, user_id, innings, over_num)
+    UNIQUE (match_id, user_id, cycle, innings, over_num)
 );
 
+ALTER TABLE kb_predictions ADD COLUMN IF NOT EXISTS cycle INT NOT NULL DEFAULT 1;
+
 CREATE INDEX IF NOT EXISTS idx_kb_predictions_match_lookup
-    ON kb_predictions (match_id, innings, over_num, scored);
+    ON kb_predictions (match_id, cycle, innings, over_num, scored);
 
 CREATE TABLE IF NOT EXISTS kb_chat_messages (
     id TEXT PRIMARY KEY,

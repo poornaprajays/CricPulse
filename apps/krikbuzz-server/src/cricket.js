@@ -89,7 +89,7 @@ function getCurrentInningsOver(match) {
   };
 }
 
-function isOverLocked(match, innings, over) {
+function isOverLocked(match, innings, over, hasBallInTargetOver = false) {
   const currentInnings = Number(match.current_innings ?? match.currentInnings ?? 1);
   const targetInnings = Number(innings);
   const targetOver = Number(over);
@@ -99,6 +99,7 @@ function isOverLocked(match, innings, over) {
   if (targetOver < 1 || targetOver > totalOvers) return true;
   if (targetInnings < currentInnings) return true;
   if (targetInnings > currentInnings) return false;
+  if (hasBallInTargetOver) return true;
 
   const { startedOver, completedOvers } = getCurrentInningsOver(match);
   // Lock if the over has already started or already completed.
@@ -256,6 +257,7 @@ function simulateNextDelivery(match, rng = Math.random) {
   const ball = {
     match_id: working.id,
     seq: newSeq,
+    cycle: Number(working.cycle) || 1,
     innings,
     over_num: overNum,
     ball_in_over: ballInOver,
@@ -549,6 +551,7 @@ function serializeBall(ball) {
     type: "ball",
     matchId: ball.match_id,
     seq: Number(ball.seq),
+    cycle: Number(ball.cycle) || 1,
     innings: Number(ball.innings),
     over: Number(ball.over_num),
     ballInOver: Number(ball.ball_in_over),

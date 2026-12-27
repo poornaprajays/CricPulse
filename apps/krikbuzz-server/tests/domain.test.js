@@ -148,5 +148,24 @@ describe("Krikbuzz Live domain logic", () => {
 
     expect(isGroundedText("Scored 42 runs", { runs: 42 })).toBe(true);
     expect(isGroundedText("Scored 99 runs", { runs: 42 })).toBe(false);
+    // Metadata timestamps/IDs must NOT whitelist hallucinated numbers
+    expect(
+      isGroundedText("Scored 2026 runs", {
+        runs: 42,
+        created_at: "2026-12-27T10:15:00.000Z",
+        id: "abc-999",
+      }),
+    ).toBe(false);
+    expect(
+      isGroundedText("Scored 12 runs", {
+        runs: 42,
+        createdAt: "2026-12-27T10:15:00.000Z",
+      }),
+    ).toBe(false);
+
+    // Illegal 1st ball (legal_balls still 0, but hasBallInTargetOver=true) locks Over 1
+    const fresh = createDemoMatch();
+    expect(isOverLocked(fresh, 1, 1, false)).toBe(false);
+    expect(isOverLocked(fresh, 1, 1, true)).toBe(true);
   });
 });

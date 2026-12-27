@@ -15,7 +15,7 @@ const {
   serializeMatch,
   serializeBall,
 } = require("./cricket");
-const { createRateLimiter, moderateMessage } = require("./moderation");
+const { createRateLimiter, deterministicModerate, llmModerate } = require("./moderation");
 const {
   generateBallCommentary,
   generateInningsHighlights,
@@ -128,7 +128,10 @@ async function createKrikbuzzServer(overrides = {}) {
     // 5. Non-blocking G2 AI innings summary (3 highlights) when an innings ends
     if (result.inningsEnded && result.endedInningsNum) {
       runAsync(async () => {
-        const allBalls = await store.getAllBalls(matchId);
+        const activeCycle = Number(result.nextMatch.cycle) || 1;
+        const allBalls = (await store.getAllBalls(matchId)).filter(
+          (b) => (Number(b.cycle) || 1) === activeCycle,
+        );
         const innStats = computeMatchStats(result.nextMatch, allBalls, result.endedInningsNum);
         const summary = await generateInningsHighlights(
           result.nextMatch,
@@ -245,7 +248,9 @@ async function createKrikbuzzServer(overrides = {}) {
     try {
       const match = await store.getMatch(req.params.id);
       if (!match) return res.status(404).json({ error: "Match not found" });
-      const balls = await store.getAllBalls(req.params.id);
+      const allBalls = await store.getAllBalls(req.params.id);
+      const activeCycle = Number(match.cycle) || 1;
+      const balls = allBalls.filter((b) => (Number(b.cycle) || 1) === activeCycle);
       const stats = computeMatchStats(match, balls, match.current_innings);
       return res.status(200).json({
         match: serializeMatch(match),
@@ -381,21 +386,29 @@ async function createKrikbuzzServer(overrides = {}) {
         return res.status(400).json({ error: "text is required" });
       }
 
-      // Deterministic abuse check first (zero LLM cost, does not burn valid-chat quota on 422)
-      const mod = await moderateMessage(text, config);
-      if (!mod.allowed) {
+      // 1. Free deterministic abuse filter first (never wastes LLM tokens or burns quota on obvious abuse)
+      const preMod = deterministicModerate(text);
+      if (!preMod.allowed) {
         return res.status(422).json({
-          error: mod.reason || "Message blocked by moderation",
+          error: preMod.reason || "Message blocked by moderation",
         });
       }
 
-      // Rate limit: 5 messages per 10 seconds per user per match
+      // 2. Sliding-window rate limit: 5 messages per 10 seconds (protects LLM calls from flooding)
       const rl = await rateLimiter.check(`${req.params.id}:${req.user.id}`);
       if (!rl.allowed) {
         res.setHeader("Retry-After", String(rl.retryAfterSec));
         return res.status(429).json({
           error: `Rate limit exceeded. Try again in ${rl.retryAfterSec}s.`,
           retryAfterSec: rl.retryAfterSec,
+        });
+      }
+
+      // 3. Optional AI moderation for nuanced abuse (HTTP 422)
+      const aiMod = await llmModerate(text, config);
+      if (!aiMod.allowed) {
+        return res.status(422).json({
+          error: aiMod.reason || "Message blocked by AI moderation",
         });
       }
 
@@ -433,7 +446,9 @@ async function createKrikbuzzServer(overrides = {}) {
         return res.status(400).json({ error: "question is required" });
       }
 
-      const balls = await store.getAllBalls(req.params.id);
+      const allBalls = await store.getAllBalls(req.params.id);
+      const activeCycle = Number(match.cycle) || 1;
+      const balls = allBalls.filter((b) => (Number(b.cycle) || 1) === activeCycle);
       const stats = computeMatchStats(match, balls, null);
       const answer = await answerMatchQuestion(question, match, stats, balls, config);
       return res.status(200).json({ answer });

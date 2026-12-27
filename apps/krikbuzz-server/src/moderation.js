@@ -99,12 +99,7 @@ function deterministicModerate(text) {
   return { allowed: true, reason: null };
 }
 
-async function moderateMessage(text, config = {}) {
-  const preCheck = deterministicModerate(text);
-  if (!preCheck.allowed) {
-    return preCheck;
-  }
-
+async function llmModerate(text, config = {}) {
   if (!config.llmApiKey) {
     return { allowed: true, reason: null, source: "deterministic" };
   }
@@ -156,8 +151,17 @@ async function moderateMessage(text, config = {}) {
   }
 }
 
+async function moderateMessage(text, config = {}) {
+  const preCheck = deterministicModerate(text);
+  if (!preCheck.allowed) {
+    return preCheck;
+  }
+  return llmModerate(text, config);
+}
+
 module.exports = {
   createRateLimiter,
   deterministicModerate,
+  llmModerate,
   moderateMessage,
 };

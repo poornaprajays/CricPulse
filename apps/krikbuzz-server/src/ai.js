@@ -79,9 +79,38 @@ function extractNumbers(text) {
   return matches ? matches.map((m) => m.replace(/\.0+$/, "")) : [];
 }
 
+const IGNORED_GROUNDING_KEYS = new Set([
+  "id",
+  "matchId",
+  "match_id",
+  "userId",
+  "user_id",
+  "createdAt",
+  "created_at",
+  "updatedAt",
+  "updated_at",
+  "generatedAt",
+  "timestamp",
+]);
+
+function stripMetadataForGrounding(value) {
+  if (Array.isArray(value)) {
+    return value.map(stripMetadataForGrounding);
+  }
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      if (IGNORED_GROUNDING_KEYS.has(k)) continue;
+      out[k] = stripMetadataForGrounding(v);
+    }
+    return out;
+  }
+  return value;
+}
+
 function isGroundedText(text, allowedData) {
-  const allowedNums = new Set(extractNumbers(JSON.stringify(allowedData)));
-  // Always permit basic small ordinals/labels like 1, 2, 3 (e.g., "3 highlights")
+  const sanitized = stripMetadataForGrounding(allowedData);
+  const allowedNums = new Set(extractNumbers(JSON.stringify(sanitized)));
   const textNums = extractNumbers(text);
   for (const n of textNums) {
     if (!allowedNums.has(n)) {

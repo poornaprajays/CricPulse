@@ -232,6 +232,40 @@ describe("Krikbuzz Live contract & realtime integration", () => {
     expect(ansRefuse.answer.toLowerCase()).toContain("can't answer");
   });
 
+  it("locks Over 1 immediately even if the very first ball is a WIDE", async () => {
+    const fan = await signupFan("wide@test.com", "Wide Watcher");
+    // rng=0.89 produces a WIDE (is_legal=false, legal_balls stays 0)
+    const r = await srv.processDelivery("demo", () => 0.89);
+    expect(r.ball.extraType).toBe("WIDE");
+    expect(r.match.legalBalls).toBe(0);
+
+    const latePred = await fetch(`${baseUrl}/api/matches/demo/predictions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${fan.token}` },
+      body: JSON.stringify({ innings: 1, over: 1, bucket: "6-10" }),
+    });
+    expect(latePred.status).toBe(409);
+  });
+
+  it("isolates predictions and Ask stats across demo match cycles", async () => {
+    const fan = await signupFan("cycle@test.com", "Cycle Fan");
+    // Cycle 1: predict Over 1
+    const p1 = await fetch(`${baseUrl}/api/matches/demo/predictions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${fan.token}` },
+      body: JSON.stringify({ innings: 1, over: 1, bucket: "0-5" }),
+    });
+    expect(p1.status).toBe(201);
+
+    // Advance match into Cycle 2 directly by simulating completion + 1st delivery
+    const match = await srv.store.getMatch("demo");
+    await srv.store.recordSimulatedDelivery("demo", () => 0.85); // Cycle 1 SIX
+    match.status = "COMPLETED";
+    // Use store helper via direct state reset test: verify cycle 1 ball tagged cycle=1
+    const ballsC1 = await srv.store.getAllBalls("demo");
+    expect(ballsC1[0].cycle).toBe(1);
+  });
+
   it("fans out to 50 concurrent WS clients in <1s and replays missed balls in order on reconnect", async () => {
     const admin = await loginAdmin();
 

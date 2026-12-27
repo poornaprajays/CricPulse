@@ -449,6 +449,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   // Wicket alerts (Bonus)
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const [alertBanner, setAlertBanner] = useState<string | null>(null);
+  const alertsEnabledRef = useRef(false);
+  const fetchMyPredictionsRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    alertsEnabledRef.current = alertsEnabled;
+  }, [alertsEnabled]);
 
   const jumpToTab = (nextTab: PanelTab) => {
     setTab(nextTab);
@@ -621,6 +627,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   }, [apiBase, matchId, token]);
 
   useEffect(() => {
+    fetchMyPredictionsRef.current = fetchMyPredictions;
     fetchMyPredictions();
   }, [fetchMyPredictions]);
 
@@ -664,7 +671,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
             Array.isArray(msg.leaderboard)
           ) {
             setLeaderboard(msg.leaderboard);
-            fetchMyPredictions();
+            fetchMyPredictionsRef.current();
           } else if (
             msg.type === "innings_summary" &&
             Array.isArray(msg.highlights)
@@ -680,7 +687,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
             setAlertBanner(text);
             setTimeout(() => setAlertBanner(null), 6000);
             if (
-              alertsEnabled &&
+              alertsEnabledRef.current &&
               typeof Notification !== "undefined" &&
               Notification.permission === "granted"
             ) {
@@ -716,7 +723,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       if (retryTimer) clearTimeout(retryTimer);
       socket?.close();
     };
-  }, [wsBase, matchId, mergeBall, alertsEnabled, fetchMyPredictions]);
+  }, [wsBase, matchId, mergeBall]);
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -932,13 +939,51 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       return;
     }
     const perm = await Notification.requestPermission();
-    if (perm === "granted") {
-      setAlertsEnabled(true);
-      setAlertBanner("Wicket push alerts enabled for this match.");
-      setTimeout(() => setAlertBanner(null), 3000);
-    } else {
+    if (perm !== "granted") {
       setAlertBanner("Notification permission was denied.");
+      return;
     }
+    setAlertsEnabled(true);
+
+    // Bonus: upgrade to background Web Push when VAPID keys + Service Worker are available.
+    try {
+      const keyRes = await fetch(`${apiBase}/api/push/public-key`);
+      if (keyRes.ok && "serviceWorker" in navigator) {
+        const keyJson = await keyRes.json();
+        if (keyJson?.enabled && keyJson?.publicKey) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg?.pushManager) {
+            const rawKey = atob(
+              String(keyJson.publicKey).replace(/-/g, "+").replace(/_/g, "/"),
+            );
+            const applicationServerKey = new Uint8Array(rawKey.length);
+            for (let i = 0; i < rawKey.length; i += 1) {
+              applicationServerKey[i] = rawKey.charCodeAt(i);
+            }
+            const subscription = await reg.pushManager.subscribe({
+              userVisibleOnly: true,
+              applicationServerKey,
+            });
+            await fetch(
+              `${apiBase}/api/matches/${encodeURIComponent(matchId)}/push-subscribe`,
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  userId: user?.id || null,
+                  subscription: subscription.toJSON(),
+                }),
+              },
+            );
+          }
+        }
+      }
+    } catch {
+      // Foreground browser Notification alerts remain active even if Web Push is unavailable.
+    }
+
+    setAlertBanner("Wicket push alerts enabled for this match.");
+    setTimeout(() => setAlertBanner(null), 3000);
   };
 
   // Derived broadcast analytics computed strictly from synced balls
