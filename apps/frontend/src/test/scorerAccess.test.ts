@@ -123,7 +123,7 @@ describe("buildGuestCredentials", () => {
 });
 
 describe("mobile sign-in viewport layout contract", () => {
-  it("keeps the mobile Authenticator container zero-padded at the top and bounded to 100% height like Chat Bot", () => {
+  it("keeps Krikbuzz Live bounded to the full mobile viewport and preserves Amplify CSS rules", () => {
     const appSource = fs.readFileSync(
       path.resolve(__dirname, "../App.tsx"),
       "utf-8",
@@ -133,10 +133,9 @@ describe("mobile sign-in viewport layout contract", () => {
       "utf-8",
     );
 
-    // Unauthenticated SCORER wrapper should use p-0 on mobile (no wasted top gap)
-    expect(appSource).toContain(
-      "overflow-hidden sm:overflow-y-auto flex flex-col w-full bg-slate-950 p-0 sm:px-3 sm:py-6",
-    );
+    // Unified Krikbuzz Live root fills the viewport cleanly with Neo-Brutalist yellow bg
+    expect(appSource).toContain("h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-[#ffe17c]");
+    expect(appSource).toContain("<KrikbuzzLive />");
 
     // [data-amplify-theme] must fill remaining flex height (height: 100%) instead of 100dvh overflow
     expect(indexCss).toMatch(

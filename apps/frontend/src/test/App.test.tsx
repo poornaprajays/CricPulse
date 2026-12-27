@@ -1,57 +1,14 @@
 import {
   render,
   screen,
-  fireEvent,
-  waitFor,
   act,
 } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import App, {
   isGuestEmail,
   buildGuestCredentials,
   decodeJwtPayload,
 } from "../App";
-
-vi.mock("../authConfig", () => ({
-  hasCognitoAuthConfig: vi.fn(() => true),
-}));
-
-vi.mock("aws-amplify/auth", () => ({
-  fetchAuthSession: vi.fn().mockResolvedValue({
-    tokens: {
-      idToken: undefined,
-    },
-  }),
-  signOut: vi.fn().mockResolvedValue(undefined),
-  signUp: vi.fn().mockResolvedValue(undefined),
-  signIn: vi.fn().mockResolvedValue(undefined),
-  fetchUserAttributes: vi.fn().mockResolvedValue({}),
-}));
-
-vi.mock("aws-amplify/utils", () => ({
-  Hub: {
-    listen: vi.fn(() => () => {}),
-  },
-}));
-
-vi.mock("@aws-amplify/ui-react", () => ({
-  Authenticator: ({ children, components }: any) => {
-    const Footer = components?.SignIn?.Footer;
-    return (
-      <div data-amplify-authenticator>
-        {Footer && <Footer />}
-        {typeof children === "function"
-          ? children({ signOut: vi.fn(), user: null })
-          : children}
-      </div>
-    );
-  },
-  useAuthenticator: () => ({
-    user: null,
-    signOut: vi.fn(),
-    toForgotPassword: vi.fn(),
-  }),
-}));
 
 describe("App Component & Auth Utilities", () => {
   describe("isGuestEmail", () => {
@@ -89,7 +46,6 @@ describe("App Component & Auth Utilities", () => {
     });
 
     it("decodes valid JWT payload into a JSON object", () => {
-      // payload: { "email": "test@cricscore.com", "cognito:groups": ["Admin"] }
       const payloadObj = {
         email: "test@cricscore.com",
         "cognito:groups": ["Admin"],
@@ -109,72 +65,91 @@ describe("App Component & Auth Utilities", () => {
     });
   });
 
-  describe("App Rendering & Navigation", () => {
+  describe("Unified Krikbuzz Live Shell", () => {
+    const originalWs = globalThis.WebSocket;
+    const originalFetch = globalThis.fetch;
+
     beforeEach(() => {
-      global.fetch = vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => [],
-      });
+      window.localStorage.clear();
+      globalThis.WebSocket = class {
+        onopen: (() => void) | null = null;
+        onmessage: ((e: { data: string }) => void) | null = null;
+        onclose: (() => void) | null = null;
+        onerror: (() => void) | null = null;
+        close() {}
+        constructor() {
+          setTimeout(() => this.onopen?.(), 0);
+        }
+      } as unknown as typeof WebSocket;
+
+      globalThis.fetch = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.endsWith("/api/matches/demo")) {
+          return new Response(
+            JSON.stringify({
+              match: {
+                id: "demo",
+                title: "Mumbai Mavericks vs Bengaluru Royals",
+                teamA: "Mumbai Mavericks",
+                teamB: "Bengaluru Royals",
+                totalOvers: 20,
+                status: "LIVE",
+                currentInnings: 1,
+                battingTeam: "Mumbai Mavericks",
+                bowlingTeam: "Bengaluru Royals",
+                target: null,
+                runs: 0,
+                wickets: 0,
+                legalBalls: 0,
+                overs: "0.0",
+                runRate: 0,
+                lastSeq: 0,
+                startedOver: 0,
+                completedOvers: 0,
+                nextUnlockableOver: 1,
+                striker: "Rohit Sharma",
+                nonStriker: "Ishan Kishan",
+                bowler: "Mohammed Siraj",
+              },
+            }),
+            { status: 200 },
+          );
+        }
+        if (url.includes("/balls")) {
+          return new Response(JSON.stringify({ balls: [] }), { status: 200 });
+        }
+        if (url.includes("/leaderboard")) {
+          return new Response(JSON.stringify({ leaderboard: [] }), { status: 200 });
+        }
+        if (url.includes("/chat")) {
+          return new Response(JSON.stringify({ messages: [] }), { status: 200 });
+        }
+        return new Response(JSON.stringify({}), { status: 200 });
+      }) as typeof fetch;
     });
 
-    it("renders primary navigation tabs", async () => {
+    afterEach(() => {
+      globalThis.WebSocket = originalWs;
+      globalThis.fetch = originalFetch;
+      vi.restoreAllMocks();
+    });
+
+    it("opens directly into Krikbuzz Live without legacy VIEWER / SCORER / CHAT BOT tabs", async () => {
       await act(async () => {
         render(<App />);
       });
 
+      expect(screen.getAllByText(/Krikbuzz Live/i).length).toBeGreaterThan(0);
+      expect(screen.getByRole("button", { name: /Sign up/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Log in/i })).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: /VIEWER 🌍/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /SCORER 🎮/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /CHAT BOT ✨/i }),
-      ).toBeInTheDocument();
-    });
-
-    it("renders Continue as Guest without 'No account needed' subtext on Scorer sign-in", async () => {
-      await act(async () => {
-        render(<App />);
-      });
-
-      const scorerTabButton = screen.getByRole("button", {
-        name: /SCORER 🎮/i,
-      });
-      fireEvent.click(scorerTabButton);
-
-      await waitFor(() => {
-        expect(
-          screen.getByRole("button", { name: /Continue as Guest/i }),
-        ).toBeInTheDocument();
-      });
-
-      // Confirm old helper subtext has been removed
-      expect(screen.queryByText(/No account needed/i)).not.toBeInTheDocument();
-    });
-
-    it("keeps top navigation bar clean with primary tabs including LIVE and no standalone SIGN IN button", async () => {
-      await act(async () => {
-        render(<App />);
-      });
-
-      expect(
-        screen.getByRole("button", { name: /VIEWER 🌍/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /SCORER 🎮/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /CHAT BOT ✨/i }),
-      ).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /LIVE 🔥/i }),
+        screen.getByRole("button", { name: /Toggle wicket push notifications/i }),
       ).toBeInTheDocument();
 
-      // Top nav bar should not contain a separate SIGN IN tab
-      expect(
-        screen.queryByRole("button", { name: /^SIGN IN$/i }),
-      ).not.toBeInTheDocument();
+      // Legacy outer tabs are gone
+      expect(screen.queryByRole("button", { name: /VIEWER 🌍/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /SCORER 🎮/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: /CHAT BOT ✨/i })).not.toBeInTheDocument();
     });
   });
 });
