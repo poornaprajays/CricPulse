@@ -1,0 +1,1086 @@
+/* index.css */
+
+html, body, #root {
+    background-color: #020617; /* slate-950 */
+    color: #f8fafc; /* slate-50 */
+    margin: 0;
+    padding: 0;
+    height: 100dvh;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+[data-amplify-theme] {
+    background-color: #020617; /* slate-950 */
+    color: #f8fafc; /* slate-50 */
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 0%;
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Custom scrollbar for a more premium feel */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #1e293b;
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #334155;
+}
+
+/* Premium Animations */
+@keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+.animate-shimmer {
+    animation: shimmer 3s infinite linear;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.fade-in {
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.animate-in {
+    animation: slideInUp 0.5s ease-out;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+
+/* ============================================================
+   🎨 Amplify Authenticator — Premium Slate Dark Theme
+   ============================================================ */
+[data-amplify-authenticator] {
+  --amplify-colors-background-primary: #020617; /* slate-950 */
+  --amplify-colors-background-secondary: #0f172a; /* slate-900 */
+  --amplify-colors-brand-primary-10: #e0e7ff;
+  --amplify-colors-brand-primary-80: #6366f1; /* indigo-500 */
+  --amplify-colors-brand-primary-90: #4f46e5; /* indigo-600 */
+  --amplify-colors-font-interactive: #ffffff;
+  --amplify-colors-font-active: #ffffff;
+  --amplify-colors-font-primary: #f8fafc;
+  --amplify-colors-font-secondary: #94a3b8;
+  --amplify-colors-border-primary: rgba(255, 255, 255, 0.1);
+  --amplify-colors-border-secondary: rgba(255, 255, 255, 0.05);
+  --amplify-components-tabs-item-active-color: #818cf8;
+  --amplify-components-tabs-item-active-border-color: #6366f1;
+  --amplify-components-button-primary-background-color: #4f46e5;
+  --amplify-components-button-primary-hover-background-color: #4338ca;
+  --amplify-components-button-primary-color: #ffffff;
+  --amplify-radii-small: 0.75rem;
+  --amplify-radii-medium: 1rem;
+  --amplify-radii-large: 1.5rem;
+
+  background-color: #020617 !important;
+  color: #f8fafc !important;
+  min-height: calc(100dvh - 3.5rem) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-start !important; /* Top aligned */
+  align-items: center !important; /* Centered horizontally */
+  padding-top: 2rem !important;
+  padding-bottom: 2rem !important;
+  overflow-y: auto !important;
+  width: 100% !important;
+  position: relative;
+  isolation: isolate;
+  /* Neutral dark surround (matches Viewer) instead of purple aurora */
+  background: #020617 !important;
+}
+
+@keyframes authAurora {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 100% 100%; }
+}
+
+/* ---------- Branded hero ---------- */
+.auth-hero {
+  text-align: center;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  animation: authRise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.auth-hero-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.auth-logo {
+  width: 48px;
+  height: 48px;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, #6366f1, #ec4899);
+  box-shadow: 0 10px 40px -8px rgba(99, 102, 241, 0.7);
+  animation: authFloat 4s ease-in-out infinite;
+}
+.auth-title {
+  font-size: 2rem;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #f8fafc;
+}
+.auth-title span {
+  background: linear-gradient(90deg, #818cf8, #f472b6);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.auth-subtitle {
+  margin-top: 0.1rem;
+  font-size: 0.625rem;
+  font-weight: 900;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+/* ---------- Footer / guest CTA ---------- */
+.auth-footer {
+  text-align: center;
+  padding: 0.75rem 1.25rem 1.25rem;
+}
+.auth-link {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #818cf8;
+  transition: color 0.2s;
+}
+.auth-link:hover { color: #c7d2fe; text-decoration: underline; }
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1rem 0 0.85rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #475569;
+}
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.3), transparent);
+}
+.auth-guest-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.8rem 1.25rem;
+  border-radius: 9999px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fef3c7;
+  background: linear-gradient(110deg, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.14));
+  border: 1px solid rgba(251, 191, 36, 0.72);
+  box-shadow: 0 8px 24px -14px rgba(245, 158, 11, 0.8);
+  overflow: hidden;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.auth-guest-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.18) 50%, transparent 70%);
+  transform: translateX(-100%);
+  transition: transform 0.7s;
+}
+.auth-guest-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(253, 230, 138, 0.95);
+  background: linear-gradient(110deg, rgba(245, 158, 11, 0.3), rgba(234, 88, 12, 0.22));
+  box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.65);
+}
+.auth-guest-btn:hover::after { transform: translateX(100%); }
+.auth-guest-btn:disabled { opacity: 0.6; cursor: wait; }
+.auth-guest-icon { font-size: 1rem; }
+.auth-guest-hint {
+  margin-top: 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #64748b;
+}
+
+@keyframes authRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes authFloat {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-amplify-authenticator], .auth-logo, .auth-hero { animation: none !important; }
+}
+
+[data-amplify-authenticator] [data-amplify-router],
+.amplify-authenticator__router,
+.amplify-card {
+  min-height: 420px !important;
+  align-self: flex-start !important;
+  flex: none !important;
+}
+
+[data-amplify-authenticator] [data-amplify-router] {
+  padding-top: 0.5rem !important;
+}
+
+[data-amplify-authenticator] .amplify-tabs {
+  justify-content: flex-start !important;
+}
+
+[data-amplify-authenticator] .amplify-tabs__items {
+  width: 100%;
+}
+
+[data-amplify-authenticator] [role="tab"] {
+  align-items: center;
+  justify-content: center;
+}
+
+[data-amplify-authenticator] [data-amplify-router] {
+  overflow-y: auto !important;
+}
+
+[data-amplify-authenticator] [data-amplify-router],
+.amplify-authenticator__router,
+.amplify-card {
+  background-color: rgba(15, 23, 42, 0.8) !important;
+  backdrop-filter: blur(24px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 2rem !important;
+  box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+  padding: 1.5rem !important;
+  min-height: 340px !important;   /* prevent height jump when switching sign-in ↔ register */
+  max-height: calc(100dvh - 4.5rem) !important;
+  overflow-y: auto !important;
+  width: 100% !important;
+  max-width: 580px !important;
+  margin: 0 auto !important;
+}
+
+/* Labels and Text */
+[data-amplify-authenticator] .amplify-label,
+[data-amplify-authenticator] label,
+[data-amplify-authenticator] .amplify-field-group__header {
+  color: #cbd5e1 !important; /* slate-300 */
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.05em !important;
+}
+
+[data-amplify-authenticator] .amplify-heading,
+[data-amplify-authenticator] h3,
+[data-amplify-authenticator] legend,
+[data-amplify-authenticator] [data-amplify-heading] {
+  color: #f8fafc !important;
+  font-weight: 900 !important;
+}
+
+/* Inputs Dark Styling */
+[data-amplify-authenticator] .amplify-input,
+[data-amplify-authenticator] input,
+[data-amplify-authenticator] select {
+  background-color: #1e293b !important; /* slate-800 */
+  color: #f8fafc !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 0.75rem !important;
+  padding: 0.75rem 1rem !important;
+}
+
+[data-amplify-authenticator] .amplify-input:focus,
+[data-amplify-authenticator] input:focus {
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3) !important;
+}
+
+/* Submit Buttons Dark Styling */
+[data-amplify-authenticator] .amplify-button--primary,
+[data-amplify-authenticator] button[type="submit"] {
+  background: linear-gradient(to right, #4f46e5, #2563eb) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  text-transform: capitalize !important;
+  letter-spacing: 0.02em !important;
+  border-radius: 0.75rem !important;
+  border: none !important;
+  padding: 0.875rem 1.5rem !important;
+  box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3) !important;
+  transition: all 0.2s ease-in-out !important;
+  width: 100% !important;
+}
+
+[data-amplify-authenticator] .amplify-button--primary:hover,
+[data-amplify-authenticator] button[type="submit"]:hover {
+  filter: brightness(1.1) !important;
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.5) !important;
+}
+
+/* Links & Secondary Buttons */
+[data-amplify-authenticator] .amplify-button--link,
+[data-amplify-authenticator] button[role="menuitem"] {
+  color: #818cf8 !important;
+  font-weight: 700 !important;
+}
+
+[data-amplify-authenticator] .amplify-button--link:hover {
+  color: #a5b4fc !important;
+}
+
+/* Password Field Show/Hide Eye Toggle Icon Fix - Vertically Centered */
+[data-amplify-authenticator] .amplify-field-group__outer-end {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: auto !important;
+}
+
+[data-amplify-authenticator] .amplify-field__show-password,
+[data-amplify-authenticator] .amplify-field-group__outer-end button,
+[data-amplify-authenticator] button.amplify-field__show-password {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 100% !important;
+  color: #a5b4fc !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+[data-amplify-authenticator] .amplify-field__show-password svg,
+[data-amplify-authenticator] .amplify-field-group__outer-end button svg,
+[data-amplify-authenticator] [data-amplify-password-toggle] svg {
+  fill: #a5b4fc !important;
+  color: #a5b4fc !important;
+  opacity: 1 !important;
+  width: 1.25rem !important;
+  height: 1.25rem !important;
+  margin: auto !important;
+}
+
+/* ---------- Remove Amplify default white borders ---------- */
+[data-amplify-authenticator] {
+  --amplify-components-tabs-border-color: transparent;
+  --amplify-components-tabs-item-border-color: transparent;
+  --amplify-components-authenticator-router-border-color: transparent;
+  --amplify-components-authenticator-router-box-shadow: none;
+  --amplify-components-fieldcontrol-border-color: rgba(255, 255, 255, 0.08);
+  --amplify-components-button-border-color: rgba(255, 255, 255, 0.08);
+}
+[data-amplify-authenticator] [data-amplify-router] .amplify-card,
+[data-amplify-authenticator] [data-amplify-container] {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  padding: 0 !important;
+}
+[data-amplify-authenticator] .amplify-tabs {
+  border: none !important;
+  background: transparent !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  width: 100% !important;
+}
+[data-amplify-authenticator] [role="tablist"] {
+  display: flex !important;
+  width: 100% !important;
+  border: none !important;
+  gap: 0.35rem;
+  background: rgba(2, 6, 23, 0.65) !important;
+  padding: 0.3rem !important;
+  border-radius: 1rem !important;
+  margin-bottom: 0.75rem !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5) !important;
+}
+[data-amplify-authenticator] [role="tab"],
+[data-amplify-authenticator] .amplify-tabs__item {
+  flex: 1 1 0% !important;
+  width: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: none !important;
+  border-radius: 0.75rem !important;
+  padding: 0.75rem 1rem !important;
+  min-width: 0 !important;
+  font-size: 0.95rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.02em !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+[data-amplify-authenticator] [role="tab"][aria-selected="true"],
+[data-amplify-authenticator] .amplify-tabs__item--active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+[data-amplify-authenticator] [role="tab"]:not([aria-selected="true"]),
+[data-amplify-authenticator] .amplify-tabs__item:not(.amplify-tabs__item--active) {
+  color: #94a3b8 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+[data-amplify-authenticator] [role="tab"]:not([aria-selected="true"]):hover,
+[data-amplify-authenticator] .amplify-tabs__item:not(.amplify-tabs__item--active):hover {
+  color: #f8fafc !important;
+  background: rgba(255, 255, 255, 0.04) !important;
+}
+[data-amplify-authenticator] .amplify-field-group__outer-end .amplify-button,
+[data-amplify-authenticator] .amplify-field__show-password {
+  background-color: #1e293b !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-left: none !important;
+  border-radius: 0 0.75rem 0.75rem 0 !important;
+  border-start-start-radius: 0 !important;
+  border-end-start-radius: 0 !important;
+  border-start-end-radius: 0.75rem !important;
+  border-end-end-radius: 0.75rem !important;
+  margin: 0 !important;
+}
+[data-amplify-authenticator] .amplify-field-group:not(.amplify-field-group--horizontal) .amplify-input,
+[data-amplify-authenticator] .amplify-field-group .amplify-input {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+[data-amplify-authenticator] [data-amplify-router] {
+  padding: 1rem 1.25rem 0.25rem !important;
+  min-height: 0 !important;
+}
+[data-amplify-authenticator] form .amplify-flex:not(.amplify-field-group) {
+  gap: 0.75rem !important;
+}
+[data-amplify-authenticator] {
+  --amplify-components-authenticator-form-padding: 0;
+  --amplify-components-authenticator-router-background-color: transparent;
+}
+[data-amplify-authenticator] [data-amplify-form] {
+  padding: 0.25rem 0.25rem 0 !important;
+}
+[data-amplify-authenticator] [data-amplify-router] {
+  scrollbar-width: none;
+}
+[data-amplify-authenticator] [data-amplify-router]::-webkit-scrollbar,
+[data-amplify-authenticator] .amplify-tabs::-webkit-scrollbar {
+  display: none;
+}
+[data-amplify-authenticator] .amplify-tabs { overflow: visible !important; }
+[data-amplify-authenticator] .amplify-field-group,
+[data-amplify-authenticator] form .amplify-field-group {
+  gap: 0 !important;
+}
+/* Non-password fields (Email, First Name, Last Name) keep full 0.75rem rounded corners & border on all 4 sides */
+[data-amplify-authenticator] .amplify-field-group:not(:has(.amplify-field__show-password)) .amplify-input,
+[data-amplify-authenticator] .amplify-field-group:not(:has(.amplify-field__show-password)) input {
+  border-radius: 0.75rem !important;
+  border-top-right-radius: 0.75rem !important;
+  border-bottom-right-radius: 0.75rem !important;
+  border-start-end-radius: 0.75rem !important;
+  border-end-end-radius: 0.75rem !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+/* Password fields with the eye toggle button have flat right edge to join seamlessly with the toggle button */
+[data-amplify-authenticator] .amplify-field-group:has(.amplify-field__show-password) .amplify-input {
+  border-radius: 0.75rem 0 0 0.75rem !important;
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+  border-start-end-radius: 0 !important;
+  border-end-end-radius: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-right: none !important;
+}
+[data-amplify-authenticator] .amplify-field-group:has(.amplify-field__show-password) .amplify-input:focus {
+  box-shadow: none !important;
+}
+[data-amplify-authenticator] .amplify-field-group:has(.amplify-field__show-password):focus-within .amplify-input,
+[data-amplify-authenticator] .amplify-field-group:has(.amplify-field__show-password):focus-within .amplify-field__show-password,
+[data-amplify-authenticator] .amplify-field-group:has(.amplify-field__show-password):focus-within .amplify-field-group__outer-end .amplify-button {
+  border-color: #6366f1 !important;
+}
+[data-amplify-authenticator] [data-amplify-container] > [data-amplify-header],
+[data-amplify-authenticator] [data-amplify-container] > div:first-child:not([data-amplify-router]) {
+  background: transparent !important;
+}
+
+/* Keep desktop branding and the sign-up form aligned within the same column. */
+@media (min-width: 768px) {
+  [data-amplify-authenticator] {
+    min-height: 0 !important;
+    height: auto !important;
+    width: 100% !important;
+    max-width: 580px !important;
+    margin-inline: auto !important;
+    padding: 1.5rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-container] {
+    width: 100% !important;
+    max-width: 580px !important;
+    margin-inline: auto !important;
+    align-self: center !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router],
+  .amplify-authenticator__router,
+  .amplify-card {
+    width: 100% !important;
+    max-width: 580px !important;
+    max-height: calc(100dvh - 6rem) !important;
+    align-self: center !important;
+    overflow-y: auto !important;
+    padding: 2rem !important;
+    border-radius: 2rem !important;
+    background: rgba(15, 23, 42, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+  }
+  .auth-hero {
+    width: 100%;
+    max-width: 580px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  [data-amplify-authenticator] form,
+  [data-amplify-authenticator] [data-amplify-form],
+  .auth-footer {
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    width: 100% !important;
+  }
+  [data-amplify-authenticator] .amplify-tabs {
+    max-width: 100% !important;
+    margin-inline: auto !important;
+    width: 100% !important;
+  }
+}
+
+/* ---------- Mobile: fit cleanly inside screen with zero top waste and no page scroll ---------- */
+@media (max-width: 640px) {
+  [data-amplify-authenticator] {
+    min-height: 0 !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    flex: 1 1 0% !important;
+    padding: 0.25rem 0.75rem calc(env(safe-area-inset-bottom, 20px) + 16px) !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    overflow-y: auto !important;
+  }
+  [data-amplify-authenticator] [data-amplify-container] {
+    width: 100% !important;
+    max-width: none !important;
+    flex: 1 1 0% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    padding: 0.15rem 0.25rem 0.5rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router],
+  .amplify-authenticator__router {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-width: 480px !important;
+    width: 100% !important;
+    margin: 0.15rem auto 0.75rem !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    padding: 0.95rem 1.15rem 1.25rem !important;
+    border-radius: 2rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: rgba(15, 23, 42, 0.85) !important;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.05) inset !important;
+    overflow: visible !important;
+  }
+  .auth-hero {
+    margin: 0.15rem 0 0.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.3rem !important;
+    flex-shrink: 0 !important;
+  }
+  .auth-hero-brand {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.55rem !important;
+  }
+  .auth-logo {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1.25rem !important;
+    margin: 0 !important;
+    border-radius: 0.75rem !important;
+  }
+  .auth-title {
+    font-size: 1.45rem !important;
+    line-height: 1 !important;
+  }
+  .auth-subtitle {
+    display: block !important;
+    margin-top: 0.05rem !important;
+    font-size: 0.52rem !important;
+    letter-spacing: 0.2em !important;
+    color: #64748b !important;
+    white-space: nowrap !important;
+  }
+  [data-amplify-authenticator] [role="tablist"] {
+    margin-bottom: 0.75rem !important;
+    padding: 0.25rem !important;
+  }
+  [data-amplify-authenticator] [role="tab"],
+  [data-amplify-authenticator] .amplify-tabs__item {
+    padding: 0.55rem 0.5rem !important;
+    font-size: 0.875rem !important;
+    white-space: nowrap !important;
+  }
+  [data-amplify-authenticator] input,
+  [data-amplify-authenticator] .amplify-input,
+  [data-amplify-authenticator] select {
+    padding: 0.75rem 1rem !important; /* px-4 py-3 */
+    min-height: 48px !important;
+    font-size: 0.92rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  [data-amplify-authenticator] button[type="submit"] {
+    padding: 0.75rem 1rem !important;
+    min-height: 48px !important;
+    font-size: 0.95rem !important;
+  }
+  [data-amplify-authenticator] form .amplify-flex:not(.amplify-field-group) {
+    gap: 0.75rem !important;
+    width: 100% !important;
+  }
+  [data-amplify-authenticator] .amplify-field,
+  [data-amplify-authenticator] .amplify-field-group,
+  [data-amplify-authenticator] .amplify-field-group__field-wrapper {
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  [data-amplify-authenticator] .amplify-tabs {
+    margin-bottom: 0.35rem !important;
+  }
+  .auth-divider {
+    margin: 0.65rem 0 0.55rem !important;
+  }
+  .auth-footer {
+    padding: 0.35rem 0 0.2rem !important;
+  }
+  .auth-guest-btn {
+    padding: 0.75rem 0.9rem !important;
+    min-height: 46px !important;
+    font-size: 0.84rem !important;
+  }
+  .auth-guest-hint {
+    display: block;
+    margin-top: 0.35rem !important;
+    font-size: 0.65rem !important;
+  }
+
+  /* Sign-In tab (:has(.auth-footer)) has only 2 fields vs 5 in Create Account:
+     give hero + tagline + inputs comfortable breathing room while keeping top alignment consistent */
+  [data-amplify-authenticator] .auth-hero {
+    margin: 0.45rem 0 0.75rem !important;
+    gap: 0.35rem !important;
+  }
+  [data-amplify-authenticator] .auth-logo {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 1.35rem !important;
+    border-radius: 0.85rem !important;
+  }
+  [data-amplify-authenticator] .auth-title {
+    font-size: 1.65rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router] {
+    flex: 0 0 auto !important;
+    height: auto !important;
+    max-height: none !important;
+    padding: 1.05rem 1.05rem 1.25rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router] [role="tablist"] {
+    margin-bottom: 0.8rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) form .amplify-flex:not(.amplify-field-group) {
+    gap: 0.85rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) input,
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .amplify-input {
+    padding: 0.75rem 1rem !important; /* px-4 py-3 */
+    min-height: 48px !important;
+    font-size: 0.95rem !important;
+    width: 100% !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) button[type="submit"] {
+    padding: 0.75rem 1rem !important;
+    min-height: 48px !important;
+    font-size: 0.95rem !important;
+    margin-top: 0.15rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) {
+    padding-bottom: 1.25rem !important; /* comfortable 20px internal padding below guest CTA */
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-footer {
+    padding: 0.5rem 0 0 !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-divider {
+    margin: 0.85rem 0 0.75rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-guest-btn {
+    padding: 0.75rem 1rem !important;
+    min-height: 46px !important;
+    font-size: 0.86rem !important;
+  }
+
+  /* Create Account tab (5 fields vs 2 in Sign-In): compact sizing to guarantee zero-scroll on mobile */
+  [data-amplify-authenticator]:not(:has(.auth-footer)) form .amplify-flex:not(.amplify-field-group) {
+    gap: 0.4rem !important;
+  }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) .amplify-label,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) label {
+    font-size: 0.65rem !important;
+    margin-bottom: 0.15rem !important;
+  }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) input,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) .amplify-input,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) select {
+    padding: 0.45rem 0.85rem !important;
+    min-height: 40px !important;
+    font-size: 0.88rem !important;
+    border-radius: 0.65rem !important;
+  }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) button[type="submit"] {
+    padding: 0.65rem 1rem !important;
+    min-height: 42px !important;
+    font-size: 0.9rem !important;
+    margin-top: 0.25rem !important;
+  }
+}
+
+@media (max-height: 720px) {
+  .auth-hero {
+    margin: 0.1rem auto 0.35rem !important;
+  }
+  .auth-logo {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 1.15rem !important;
+  }
+  .auth-title {
+    font-size: 1.5rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router] {
+    padding: 0.75rem 0.9rem 0.9rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router] [role="tablist"] {
+    margin-bottom: 0.5rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) form .amplify-flex:not(.amplify-field-group) {
+    gap: 0.65rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) input,
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .amplify-input {
+    padding: 0.75rem 1rem !important; /* px-4 py-3 */
+    min-height: 48px !important;
+    font-size: 0.9rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) button[type="submit"] {
+    padding: 0.75rem 1rem !important;
+    min-height: 48px !important;
+    font-size: 0.9rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-divider {
+    margin: 0.5rem 0 0.45rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-guest-btn {
+    padding: 0.65rem 0.9rem !important;
+    min-height: 46px !important;
+    font-size: 0.82rem !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router]:has(.auth-footer) .auth-guest-hint {
+    margin-top: 0.25rem !important;
+  }
+}
+
+/* Very short screens (small phones / landscape): ensure 5-field Create Account tab maintains compact sizing */
+@media (max-height: 700px) {
+  [data-amplify-authenticator]:not(:has(.auth-footer)) input,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) .amplify-input,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) select {
+    padding: 0.3rem 0.85rem !important;
+    min-height: 36px !important;
+    font-size: 0.86rem !important;
+  }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) button[type="submit"] {
+    padding: 0.5rem 1rem !important;
+    min-height: 38px !important;
+    font-size: 0.88rem !important;
+    margin-top: 0.15rem !important;
+  }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) form .amplify-flex:not(.amplify-field-group) { gap: 0.3rem !important; }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) .amplify-label,
+  [data-amplify-authenticator]:not(:has(.auth-footer)) label { margin-bottom: 0.1rem !important; font-size: 0.62rem !important; }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) .amplify-tabs { margin-bottom: 0.25rem !important; }
+  [data-amplify-authenticator] [data-amplify-router]:not(:has(.auth-footer)) { padding-bottom: 0.6rem !important; margin-bottom: 0.25rem !important; }
+  [data-amplify-authenticator]:not(:has(.auth-footer)) [data-amplify-container] { padding-bottom: 0.25rem !important; }
+}
+
+/* ============================================================
+   🛡️ App-level style resets — loaded AFTER Amplify to
+   reassert our base styles over any :root token bleed-through
+   ============================================================ */
+body {
+  background-color: #020617 !important; /* slate-950 */
+  color: #f8fafc !important;            /* slate-50 */
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif !important;
+}
+/* ---------- Desktop sign-in: fit the viewport, no scrolling ---------- */
+@media (min-width: 640px) {
+  [data-amplify-authenticator] {
+    justify-content: flex-start !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    overflow: hidden !important;
+    max-height: calc(100dvh - 3.5rem) !important;
+    max-width: 560px !important;
+    margin-inline: auto !important;
+    width: 100% !important;
+  }
+  [data-amplify-authenticator] [data-amplify-container] {
+    width: 100% !important;
+    max-width: 560px !important;
+    margin-inline: auto !important;
+  }
+  .auth-hero {
+    margin: 0.25rem auto 0.75rem !important;
+    width: 100%;
+    max-width: 560px;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.4rem !important;
+  }
+  .auth-hero-brand {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 0.7rem !important;
+  }
+  .auth-logo {
+    width: 44px !important;
+    height: 44px !important;
+    font-size: 1.4rem !important;
+    margin: 0 !important;
+    border-radius: 0.85rem !important;
+  }
+  .auth-title {
+    font-size: 1.85rem !important;
+    line-height: 1 !important;
+  }
+  .auth-subtitle {
+    display: block !important;
+    font-size: 0.625rem !important;
+    letter-spacing: 0.3em !important;
+    color: #64748b !important;
+  }
+  [data-amplify-authenticator] [data-amplify-router],
+  .amplify-authenticator__router,
+  .amplify-card {
+    max-width: 560px !important;
+    width: 100% !important;
+    padding: 1.25rem 1.75rem 1.25rem !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    margin-inline: auto !important;
+  }
+  .auth-divider { margin: 0.6rem 0 0.6rem; }
+  .auth-footer { padding: 0.35rem 0 0.25rem; }
+}
+/* Short desktop windows: scale the sign-in down instead of scrolling */
+@media (min-width: 640px) and (max-height: 780px) {
+  [data-amplify-authenticator] { zoom: 0.85; max-height: none !important; }
+  .auth-subtitle { display: none; }
+}
+@media (min-width: 640px) and (max-height: 680px) {
+  [data-amplify-authenticator] { zoom: 0.72; max-height: none !important; }
+  .auth-logo { display: none; }
+}
+@media (min-width: 640px) and (max-height: 580px) {
+  [data-amplify-authenticator] { zoom: 0.6; max-height: none !important; }
+}
+
+/* ============================================================
+   🏏 Match Hub & Fixture Cards
+   ============================================================ */
+/* Apply to the team name element in your fixture / match hub cards */
+.match-card-team-name {
+  font-size: clamp(0.66rem, 2.3vw, 0.95rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+@media (max-width: 380px) {
+  .match-card-team-name {
+    font-size: 0.62rem;
+    letter-spacing: -0.025em;
+  }
+}
+
+@media (min-width: 640px) {
+  .match-card-team-name {
+    font-size: 1rem;
+    font-weight: 900;
+    letter-spacing: normal;
+  }
+}
+
+
+/* ============================================================
+   📱 Short-phone compaction for the live scoring dashboard
+   (iPhone 16 / OnePlus 6T with browser chrome, small Androids).
+   Keeps CRR, players, win-prediction, "This Over" and the keypad
+   visible together instead of overlapping or hiding behind scroll.
+   ============================================================ */
+@media (max-width: 639px) and (max-height: 740px) {
+  .cs-score-card { padding: 0.5rem 0.625rem !important; }
+  .cs-stat-row { margin-top: 0.25rem !important; }
+  .cs-stat-row > .grid { gap: 0.375rem !important; }
+  .cs-stat { padding: 0.35rem 0.5rem !important; }
+  .cs-mid { padding-top: 0.25rem !important; padding-bottom: 0.25rem !important; }
+  .cs-mid-inner { gap: 0.375rem !important; }
+  .cs-tab > span:first-child { line-height: 1 !important; }
+  .cs-cockpit-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 0.375rem !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  .cs-cockpit-grid > button {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: clamp(2.75rem, 6.8dvh, 3.25rem) !important;
+    min-height: 44px !important;
+  }
+}
+
+.cs-cockpit-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cs-cockpit-grid > button {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Very short viewports (<= 600px high): tighten a little more */
+@media (max-width: 639px) and (max-height: 600px) {
+  .cs-score-card { padding: 0.375rem 0.5rem !important; }
+  .cs-stat-row { margin-top: 0.25rem !important; }
+  .cs-mid-inner { gap: 0.25rem !important; }
+  .cs-tab { font-size: 8px !important; }
+  .cs-cockpit-grid > button {
+    height: clamp(2.35rem, 6.2dvh, 2.75rem) !important;
+    min-height: 38px !important;
+  }
+}
+
+/* Never let content overflow the viewport sideways on narrow phones (<= 360px) */
+@media (max-width: 360px) {
+  html, body { overflow-x: hidden; }
+}
+
+
+/* ---- Scorer dashboard: mobile spacing polish ---- */
+
+@media (max-width: 639px) and (max-height: 740px) {
+  /* CRR / RRR / Balls-left / DLS tiles retain clear vertical hierarchy with bold numbers */
+  .cs-stat-row .cs-stat {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0.4rem 0.5rem !important;
+  }
+  .cs-stat-row .cs-stat > div { margin: 0 !important; }
+
+  /* Win-prediction / This-over cards: tighter inner spacing */
+  .cs-stat.flex-col { gap: 0.25rem !important; }
+}
