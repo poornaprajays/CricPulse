@@ -1,0 +1,5 @@
+environment      = "prod"
+project_name     = "cricscore"
+domain_name      = "cricscore.yourdomain.com"
+zone_domain      = "yourdomain.com"
+subdomain_prefix = "cricscore"
