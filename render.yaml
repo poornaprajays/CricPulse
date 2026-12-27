@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: krikbuzz-live-server
+    name: cricpulse-krikbuzz-api
     runtime: docker
     dockerfilePath: apps/krikbuzz-server/Dockerfile
     dockerContext: .
