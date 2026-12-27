@@ -190,5 +190,3 @@ cricscore/
   - [Troubleshooting & RCA Log](./docs/troubleshooting.md) — Root-cause analyses and exact fixes for resolved cloud, database, WebSocket, and CI/CD incidents.
   - [Central Platform Dashboard](./docs/platform_dashboard.md) — Auto-generated live inventory of `dev` and `prod` AWS resources, Lambdas, S3 buckets, and ML artifacts.
   - [Full Changelog](./docs/changelog.md) — Automated semantic-release version history and release notes.
-#   C r i c P u l s e  
- 
