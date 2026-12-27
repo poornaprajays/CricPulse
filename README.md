@@ -36,7 +36,7 @@ npm run dev
 ```env
 LLM_API_KEY=your-key
 LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
-LLM_MODEL=gemini-2.5-flash
+LLM_MODEL=gemini-3.5-flash-lite
 ```
 
 Without `LLM_API_KEY`, commentary, Q&A, innings summaries, and chat moderation run on deterministic, strictly grounded fallbacks.

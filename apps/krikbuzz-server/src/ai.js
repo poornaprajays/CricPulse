@@ -2,7 +2,7 @@ const { formatOvers } = require("./cricket");
 
 function getDefaultModel(baseUrl = "") {
   const lower = String(baseUrl).toLowerCase();
-  if (lower.includes("generativelanguage.googleapis.com")) return "gemini-2.5-flash";
+  if (lower.includes("generativelanguage.googleapis.com")) return "gemini-3.5-flash-lite";
   if (lower.includes("groq.com")) return "llama-3.3-70b-versatile";
   return "gpt-4o-mini";
 }
