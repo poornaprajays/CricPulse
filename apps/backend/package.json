@@ -1,0 +1,29 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "This folder contains the core Node.js serverless functions that power the CricScore real-time match engine.",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@aws-sdk/client-apigatewaymanagementapi": "^3.1181.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1181.0",
+    "@aws-sdk/client-dynamodb": "^3.1181.0",
+    "@aws-sdk/client-lambda": "^3.1181.0",
+    "@aws-sdk/client-s3": "^3.1181.0",
+    "@aws-sdk/client-ses": "^3.1180.0",
+    "@aws-sdk/client-sns": "^3.1180.0",
+    "@aws-sdk/client-sqs": "^3.1180.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "aws-sdk-client-mock": "^4.1.0",
+    "pg": "^8.23.1",
+    "vitest": "^5.1.2"
+  }
+}
