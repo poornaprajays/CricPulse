@@ -1,0 +1,74 @@
+{
+  "modelName": "cricket-win-predictor",
+  "modelVersion": "v2.3.0",
+  "algorithm": "XGBoost",
+  "gitCommit": "99832b07e55ad42fcc22ebc3819b1b1dc0011005",
+  "datasetVersion": "dvc:31e19c47bdbc05d773938754d8589516",
+  "featureSchemaVersion": "v2.0",
+  "features": [
+    "batting_team",
+    "bowling_team",
+    "inning",
+    "balls_left",
+    "current_score",
+    "wickets_lost",
+    "target_score"
+  ],
+  "categoricalFeatures": ["batting_team", "bowling_team", "inning"],
+  "numericFeatures": [
+    "balls_left",
+    "current_score",
+    "wickets_lost",
+    "target_score"
+  ],
+  "trainingParameters": {
+    "n_estimators": 100,
+    "max_depth": 6,
+    "learning_rate": 0.1,
+    "eval_metric": "logloss",
+    "role": "candidate_extreme_gradient_boosting"
+  },
+  "randomSeed": 42,
+  "evaluationMetrics": {
+    "validation": {
+      "accuracy": 0.6835,
+      "log_loss": 0.5786,
+      "brier_score": 0.1992,
+      "roc_auc": 0.7723
+    },
+    "test": {
+      "accuracy": 0.6901,
+      "log_loss": 0.6018,
+      "brier_score": 0.206,
+      "roc_auc": 0.7529
+    },
+    "baselineLogisticRegressionVal": {
+      "accuracy": 0.6582,
+      "log_loss": 0.8088,
+      "brier_score": 0.2373,
+      "roc_auc": 0.7551
+    }
+  },
+  "confusionMatrix": [
+    [6443, 3011],
+    [2673, 6215]
+  ],
+  "runtimePerformance": {
+    "trainingDurationSeconds": 0.862,
+    "inferenceLatency100RowsMs": 2.081133401952684,
+    "modelSizeMb": 0.216
+  },
+  "pythonVersion": "3.12.12",
+  "dependencies": {
+    "scikit-learn": "1.5.0",
+    "joblib": "1.3.2",
+    "pandas": "2.2.1"
+  },
+  "artifact": {
+    "filename": "live_win_predictor_model.joblib",
+    "sha256": "303100394eb48066ac46e252f8d211e7db22124c55b36481f963db4fd1297870",
+    "sizeBytes": 226384
+  },
+  "approvalStatus": "approved",
+  "createdAt": "2026-12-03T07:15:00.945868+00:00"
+}
