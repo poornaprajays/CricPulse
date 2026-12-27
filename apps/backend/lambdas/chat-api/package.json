@@ -1,0 +1,18 @@
+{
+  "name": "cricscore-chat-api",
+  "version": "1.0.0",
+  "description": "RAG Chat API for CricScore",
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-ses": "^3.1180.0",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^18.0.10",
+    "openai": "^7.65.0",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.23.1"
+  },
+  "overrides": {
+    "ip-address": "^10.7.4"
+  }
+}
