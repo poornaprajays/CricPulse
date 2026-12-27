@@ -1,0 +1,61 @@
+{
+  "name": "cricscore-workspace",
+  "private": true,
+  "version": "2.8.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --prefix apps/frontend",
+    "build": "npm run build --prefix apps/frontend",
+    "preview": "npm run preview --prefix apps/frontend",
+    "lint": "npm run lint --prefix apps/frontend",
+    "test": "npm run test --prefix apps/frontend",
+    "test:all": "npm run test --prefix apps/frontend && npm run test --prefix apps/backend && npm run test:ai",
+    "test:e2e": "npm test --prefix apps/e2e",
+    "test:e2e:dev": "BASE_URL=https://cricscoredev.venkateshsingamsetty.com API_URL=https://api.cricscoredev.venkateshsingamsetty.com npm test --prefix apps/e2e",
+    "test:e2e:dev:headed": "BASE_URL=https://cricscoredev.venkateshsingamsetty.com API_URL=https://api.cricscoredev.venkateshsingamsetty.com npm test --prefix apps/e2e -- --headed",
+    "test:e2e:sync:headed": "BASE_URL=https://cricscoredev.venkateshsingamsetty.com API_URL=https://api.cricscoredev.venkateshsingamsetty.com npm test --prefix apps/e2e -- tests/multi-browser-live-sync.spec.ts --headed",
+    "test:e2e:journey:headed": "BASE_URL=https://cricscoredev.venkateshsingamsetty.com API_URL=https://api.cricscoredev.venkateshsingamsetty.com npm test --prefix apps/e2e -- tests/user-journey.spec.ts --headed",
+    "test:ai": "node evals/run_ai_chat_eval.js",
+    "deps:check": "./infra/scripts/check_dependencies.sh",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^8.0.0",
+    "husky": "^9.1.7",
+    "jsdom": "^31.0.1",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "vitest": "^5.1.2"
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx,json,md}": [
+      "prettier --write"
+    ]
+  },
+  "overrides": {
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "eslint-plugin-react": {
+      "minimatch": "^11.0.3"
+    },
+    "eslint": {
+      "minimatch": "^11.0.3"
+    },
+    "@eslint/config-array": {
+      "minimatch": "^11.0.3"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "^11.0.3"
+    },
+    "minimatch": "^11.0.3",
+    "brace-expansion": "^5.0.12"
+  },
+  "optionalDependencies": {
+    "lightningcss-linux-x64-gnu": "1.33.0"
+  }
+}

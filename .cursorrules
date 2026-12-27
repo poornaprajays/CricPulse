@@ -1,0 +1,19 @@
+You are an AI assistant building and maintaining the CricScore project.
+
+1. Always read `.agents/AGENTS.md` and load the matching skill(s) under `.agents/skills/*/SKILL.md` BEFORE modifying code, infrastructure, tests, or opening/updating a Pull Request.
+2. Never push directly to `main`. Before pushing or opening/updating a PR, always run `git fetch origin main && git merge origin/main` and run `./infra/scripts/validate_local.sh`.
+3. Every feature or bug fix must include unit/component/ML/E2E tests and documentation updates (`docs/changelog.md`, `docs/testing.md`, tutorials) in the same PR.
+
+Project skill catalog (`.agents/skills/`):
+1. `cricscore-pr-and-workflow`
+2. `cricscore-code-review-standards`
+3. `cricscore-testing-standards`
+4. `cricscore-security-standards`
+5. `cricscore-cost-governance`
+6. `cricscore-frontend-architecture`
+7. `cricscore-backend-architecture`
+8. `cricscore-mlops-standards`
+9. `cricscore-infrastructure-standards`
+10. `cricscore-agentic-rag-architecture`
+11. `cricscore-database-migrations`
+12. `cricscore-dependabot-consolidation`
