@@ -133,8 +133,8 @@ describe("mobile sign-in viewport layout contract", () => {
       "utf-8",
     );
 
-    // Unified Krikbuzz Live root fills the viewport cleanly with Neo-Brutalist yellow bg
-    expect(appSource).toContain("h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-[#ffe17c]");
+    // Unified Krikbuzz Live root fills the viewport cleanly with IPL Ice Stadium Blue bg
+    expect(appSource).toContain("h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-[#eaf1ff]");
     expect(appSource).toContain("<KrikbuzzLive />");
 
     // [data-amplify-theme] must fill remaining flex height (height: 100%) instead of 100dvh overflow

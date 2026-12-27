@@ -219,9 +219,9 @@ function getTeamCode(name: string): string {
 
 function getTeamCrestColors(name: string): { bg: string; fg: string } {
   const lower = String(name || "").toLowerCase();
-  if (lower.includes("mumbai")) return { bg: "#171e19", fg: "#ffe17c" };
-  if (lower.includes("bengaluru")) return { bg: "#ffe17c", fg: "#000000" };
-  return { bg: "#b7c6c2", fg: "#000000" };
+  if (lower.includes("mumbai")) return { bg: "#2563eb", fg: "#ffffff" };
+  if (lower.includes("bengaluru")) return { bg: "#f43f5e", fg: "#ffffff" };
+  return { bg: "#c7d9ff", fg: "#0b1938" };
 }
 
 function getUserInitials(name: string): string {
@@ -237,49 +237,49 @@ function getBallBadge(ball: KrikbuzzBall): {
   if (ball.isWicket) {
     return {
       label: "W",
-      style: { backgroundColor: "#171e19", color: "#ffe17c" },
+      style: { backgroundColor: "#f43f5e", color: "#ffffff" },
     };
   }
   if (ball.extraType === "WIDE") {
     return {
       label: "WD",
-      style: { backgroundColor: "#ffbc2e", color: "#000000" },
+      style: { backgroundColor: "#f59e0b", color: "#0b1938" },
     };
   }
   if (ball.extraType === "NO_BALL") {
     return {
       label: "NB",
-      style: { backgroundColor: "#ffbc2e", color: "#000000" },
+      style: { backgroundColor: "#f59e0b", color: "#0b1938" },
     };
   }
   if (ball.runsBatter === 6) {
     return {
       label: "6",
-      style: { backgroundColor: "#ffe17c", color: "#000000" },
+      style: { backgroundColor: "#2563eb", color: "#ffffff" },
     };
   }
   if (ball.runsBatter === 4) {
     return {
       label: "4",
-      style: { backgroundColor: "#b7c6c2", color: "#000000" },
+      style: { backgroundColor: "#c7d9ff", color: "#0b1938" },
     };
   }
   if (ball.totalRunsOnBall === 0) {
     return {
       label: "0",
-      style: { backgroundColor: "#f4f4f5", color: "#000000" },
+      style: { backgroundColor: "#f1f5f9", color: "#0b1938" },
     };
   }
   return {
     label: String(ball.totalRunsOnBall),
-    style: { backgroundColor: "#ffffff", color: "#000000" },
+    style: { backgroundColor: "#ffffff", color: "#0b1938" },
   };
 }
 
 /** Custom geometric cricket bat + ball vector icon (zero emoji). */
 const CricketBallMark: React.FC<{ size?: number; color?: string }> = ({
   size = 20,
-  color = "#ffe17c",
+  color = "#93c5fd",
 }) => (
   <svg
     width={size}
@@ -1013,22 +1013,22 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   return (
     <div className="nb-root nb-scrollbar flex-1 min-h-0 overflow-y-auto w-full">
       {/* Broadcast Top Navigation Bar */}
-      <header className="sticky top-0 z-40 h-20 bg-[#ffe17c] border-b-2 border-black">
+      <header className="sticky top-0 z-40 h-20 bg-[#eaf1ff] border-b-2 border-[#0b1938]">
         <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
           {/* Left: Brand Lockup */}
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 bg-black border-2 border-black rounded-lg flex items-center justify-center shrink-0 nb-shadow-4">
-              <CricketBallMark size={22} color="#ffe17c" />
+            <div className="w-10 h-10 bg-[#0b1938] border-2 border-[#0b1938] rounded-lg flex items-center justify-center shrink-0 nb-shadow-4">
+              <CricketBallMark size={22} color="#93c5fd" />
             </div>
             <div className="min-w-0">
-              <div className="nb-heading text-lg sm:text-xl font-extrabold uppercase text-black leading-none truncate">
+              <div className="nb-heading text-lg sm:text-xl font-extrabold uppercase text-[#0b1938] leading-none truncate">
                 Krikbuzz Live
               </div>
-              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-bold text-black">
+              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-bold text-[#0b1938]">
                 <Radio
                   size={12}
                   strokeWidth={2.8}
-                  className={wsConnected ? "nb-live-pulse text-black" : "text-[#272727]"}
+                  className={wsConnected ? "nb-live-pulse text-[#0b1938]" : "text-[#1e3a6e]"}
                   aria-hidden="true"
                 />
                 <span>{wsConnected ? "ON AIR" : "SYNCING"}</span>
@@ -1040,7 +1040,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
           {/* Center: Desktop Section Links */}
           <nav
             aria-label="Quick section jump"
-            className="hidden lg:flex items-center gap-4 text-sm font-bold text-black"
+            className="hidden lg:flex items-center gap-4 text-sm font-bold text-[#0b1938]"
           >
             {NAV_ITEMS.map(({ id, label, Icon }) => (
               <button
@@ -1049,8 +1049,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 onClick={() => jumpToTab(id)}
                 className={`inline-flex items-center gap-1.5 py-1 transition-all cursor-pointer border-b-2 ${
                   tab === id
-                    ? "border-black font-black"
-                    : "border-transparent hover:border-black"
+                    ? "border-[#0b1938] font-black"
+                    : "border-transparent hover:border-[#0b1938]"
                 }`}
               >
                 <Icon size={15} strokeWidth={2.4} aria-hidden="true" />
@@ -1068,8 +1068,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               aria-label="Toggle wicket push notifications"
               className={`nb-btn inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-[11px] font-extrabold cursor-pointer whitespace-nowrap ${
                 alertsEnabled
-                  ? "bg-[#171e19] text-[#ffe17c]"
-                  : "bg-white text-black"
+                  ? "bg-[#2563eb] text-white"
+                  : "bg-white text-[#0b1938]"
               }`}
             >
               {alertsEnabled ? (
@@ -1086,7 +1086,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               <button
                 type="button"
                 onClick={handleSimulateBall}
-                className="nb-btn inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-[#b7c6c2] text-black text-[11px] font-extrabold uppercase cursor-pointer whitespace-nowrap"
+                className="nb-btn inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 bg-[#c7d9ff] text-[#0b1938] text-[11px] font-extrabold uppercase cursor-pointer whitespace-nowrap"
               >
                 <Plus size={14} strokeWidth={2.8} aria-hidden="true" />
                 <span>Sim Ball</span>
@@ -1095,8 +1095,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
             {user ? (
               <div className="flex items-center gap-2">
-                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border-2 border-black rounded-lg text-[11px] font-extrabold text-black">
-                  <span className="w-5 h-5 rounded bg-[#171e19] text-[#ffe17c] inline-flex items-center justify-center text-[10px]">
+                <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border-2 border-[#0b1938] rounded-lg text-[11px] font-extrabold text-[#0b1938]">
+                  <span className="w-5 h-5 rounded bg-[#0b1938] text-[#93c5fd] inline-flex items-center justify-center text-[10px]">
                     {getUserInitials(user.name)}
                   </span>
                   <span>
@@ -1106,7 +1106,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="nb-btn inline-flex items-center gap-1 px-3 py-1.5 bg-black text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                  className="nb-btn inline-flex items-center gap-1 px-3 py-1.5 bg-[#0b1938] text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
                 >
                   <LogOut size={13} strokeWidth={2.5} aria-hidden="true" />
                   <span>Log out</span>
@@ -1120,7 +1120,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     setAuthError(null);
                     setAuthMode("login");
                   }}
-                  className="hidden sm:inline-flex items-center gap-1.5 nb-btn px-3 py-1.5 bg-white text-black text-xs font-bold cursor-pointer"
+                  className="hidden sm:inline-flex items-center gap-1.5 nb-btn px-3 py-1.5 bg-white text-[#0b1938] text-xs font-bold cursor-pointer"
                 >
                   <LogIn size={14} strokeWidth={2.4} aria-hidden="true" />
                   <span>Log in</span>
@@ -1131,7 +1131,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     setAuthError(null);
                     setAuthMode("signup");
                   }}
-                  className="nb-btn inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-black text-white text-xs font-bold cursor-pointer whitespace-nowrap"
+                  className="nb-btn inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 bg-[#0b1938] text-white text-xs font-bold cursor-pointer whitespace-nowrap"
                 >
                   <UserPlus size={14} strokeWidth={2.4} aria-hidden="true" />
                   <span>Sign up</span>
@@ -1148,9 +1148,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
           {isOffline && (
             <div
               role="status"
-              className="nb-card bg-white text-black rounded-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2.5"
+              className="nb-card bg-white text-[#0b1938] rounded-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2.5"
             >
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#ffe17c] border-2 border-black rounded-lg text-[10px] uppercase font-black">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#eaf1ff] border-2 border-[#0b1938] rounded-lg text-[10px] uppercase font-black">
                 <WifiOff size={12} strokeWidth={2.5} aria-hidden="true" />
                 Offline
               </span>
@@ -1162,7 +1162,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
           {alertBanner && (
             <div
               role="alert"
-              className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2"
+              className="nb-card bg-[#0b1938] text-[#93c5fd] rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2"
             >
               <Flame size={15} strokeWidth={2.6} aria-hidden="true" />
               <span>{alertBanner}</span>
@@ -1172,22 +1172,22 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       )}
 
       {/* Hero Section: IPL Live Broadcast Card */}
-      <section className="nb-dots border-b-2 border-black py-7 sm:py-10 px-4 sm:px-6">
+      <section className="nb-dots border-b-2 border-[#0b1938] py-7 sm:py-10 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
           {/* Left Column */}
           <div className="lg:col-span-5 space-y-4">
-            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border-2 border-black rounded-full text-[11px] font-extrabold uppercase text-black nb-shadow-4">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border-2 border-[#0b1938] rounded-full text-[11px] font-extrabold uppercase text-[#0b1938] nb-shadow-4">
               <Flame size={13} strokeWidth={2.6} aria-hidden="true" />
               <span>T20 Live Broadcast · Match Centre</span>
             </span>
 
-            <h1 className="nb-heading text-5xl sm:text-6xl font-extrabold text-black leading-[0.94] uppercase">
+            <h1 className="nb-heading text-5xl sm:text-6xl font-extrabold text-[#0b1938] leading-[0.94] uppercase">
               Every Ball.
               <br />
               <span className="nb-stroke-text">Stadium</span> Live.
             </h1>
 
-            <p className="text-sm sm:text-base font-medium text-black max-w-md leading-relaxed">
+            <p className="text-sm sm:text-base font-medium text-[#0b1938] max-w-md leading-relaxed">
               Sub-second WebSocket scoreboard, gap-free reconnect replay,
               pre-over run predictions, moderated fan chat, and grounded match
               AI—built for T20 match-day traffic.
@@ -1197,7 +1197,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               <button
                 type="button"
                 onClick={() => jumpToTab("feed")}
-                className="nb-btn-lg inline-flex items-center gap-2 bg-black text-white px-6 py-3.5 text-sm font-bold cursor-pointer"
+                className="nb-btn-lg inline-flex items-center gap-2 bg-[#0b1938] text-white px-6 py-3.5 text-sm font-bold cursor-pointer"
               >
                 <span>Open Ball Feed</span>
                 <ArrowRight size={16} strokeWidth={2.6} aria-hidden="true" />
@@ -1205,7 +1205,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               <button
                 type="button"
                 onClick={() => jumpToTab("predict")}
-                className="nb-btn inline-flex items-center gap-2 bg-white text-black px-5 py-3.5 text-sm font-bold cursor-pointer"
+                className="nb-btn inline-flex items-center gap-2 bg-white text-[#0b1938] px-5 py-3.5 text-sm font-bold cursor-pointer"
               >
                 <Target size={16} strokeWidth={2.4} aria-hidden="true" />
                 <span>Predict Over</span>
@@ -1215,9 +1215,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
           {/* Right Column: Browser Mockup IPL Scoreboard Dashboard */}
           <div className="lg:col-span-7">
-            <div className="bg-white border-2 border-black rounded-2xl nb-shadow-12 overflow-hidden">
+            <div className="bg-white border-2 border-[#0b1938] rounded-2xl nb-shadow-12 overflow-hidden">
               {/* Broadcast Chrome Bar */}
-              <div className="bg-black px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-black">
+              <div className="bg-[#0b1938] px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-[#0b1938]">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span
                     className="w-3 h-3 rounded-full inline-block"
@@ -1232,10 +1232,10 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     style={{ backgroundColor: "#28c840" }}
                   />
                 </div>
-                <span className="text-[11px] font-mono text-[#b7c6c2] truncate">
+                <span className="text-[11px] font-mono text-[#c7d9ff] truncate">
                   T20 LIVE · MATCH #{matchId.toUpperCase()} · SEQ {lastSeq}
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#ffe17c] text-black text-[10px] font-extrabold rounded border border-black uppercase shrink-0">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f43f5e] text-white text-[10px] font-extrabold rounded border border-[#0b1938] uppercase shrink-0">
                   <Radio
                     size={10}
                     strokeWidth={3}
@@ -1251,7 +1251,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 {loading && (
                   <div
                     role="status"
-                    className="bg-[#f4f4f5] border-2 border-black rounded-xl p-10 flex flex-col items-center gap-2 text-sm font-bold text-black animate-pulse"
+                    className="bg-[#f1f5f9] border-2 border-[#0b1938] rounded-xl p-10 flex flex-col items-center gap-2 text-sm font-bold text-[#0b1938] animate-pulse"
                   >
                     <RefreshCw size={22} className="animate-spin" aria-hidden="true" />
                     <span>Connecting to live broadcast...</span>
@@ -1261,24 +1261,24 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 {!loading && loadError && (
                   <div
                     role="alert"
-                    className="bg-[#f4f4f5] border-2 border-black rounded-xl p-5 text-center space-y-3"
+                    className="bg-[#f1f5f9] border-2 border-[#0b1938] rounded-xl p-5 text-center space-y-3"
                   >
-                    <div className="inline-flex items-center justify-center w-10 h-10 bg-[#ffe17c] border-2 border-black rounded-xl">
+                    <div className="inline-flex items-center justify-center w-10 h-10 bg-[#eaf1ff] border-2 border-[#0b1938] rounded-xl">
                       <AlertTriangle size={20} aria-hidden="true" />
                     </div>
-                    <p className="text-sm font-extrabold text-black">
+                    <p className="text-sm font-extrabold text-[#0b1938]">
                       {loadError}
                     </p>
-                    <p className="text-xs font-medium text-[#272727]">
+                    <p className="text-xs font-medium text-[#1e3a6e]">
                       Start backend:{" "}
-                      <code className="bg-white border border-black px-1.5 py-0.5 rounded">
+                      <code className="bg-white border border-[#0b1938] px-1.5 py-0.5 rounded">
                         npm --prefix apps/krikbuzz-server start
                       </code>
                     </p>
                     <button
                       type="button"
                       onClick={fetchInitialData}
-                      className="nb-btn inline-flex items-center gap-1.5 px-4 py-2 bg-black text-white text-xs font-bold cursor-pointer"
+                      className="nb-btn inline-flex items-center gap-1.5 px-4 py-2 bg-[#0b1938] text-white text-xs font-bold cursor-pointer"
                     >
                       <RefreshCw size={13} aria-hidden="true" />
                       <span>Retry Connection</span>
@@ -1293,7 +1293,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     className="space-y-3"
                   >
                     {/* Main Score Ribbon (IPL Broadcast Style) */}
-                    <div className="bg-[#171e19] text-white border-2 border-black rounded-xl p-4 space-y-3">
+                    <div className="bg-[#0b1938] text-white border-2 border-[#0b1938] rounded-xl p-4 space-y-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-3 min-w-0">
                           <div
@@ -1301,12 +1301,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                               backgroundColor: battingCrest.bg,
                               color: battingCrest.fg,
                             }}
-                            className="w-12 h-12 rounded-xl border-2 border-[#ffe17c] flex items-center justify-center nb-heading text-lg font-extrabold shrink-0"
+                            className="w-12 h-12 rounded-xl border-2 border-[#60a5fa] flex items-center justify-center nb-heading text-lg font-extrabold shrink-0"
                           >
                             {getTeamCode(match.battingTeam)}
                           </div>
                           <div className="min-w-0">
-                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#ffe17c] text-black text-[10px] font-extrabold rounded uppercase mb-1">
+                            <div className="inline-flex items-center gap-1.5 px-2 py-0.5 bg-[#f43f5e] text-white text-[10px] font-extrabold rounded uppercase mb-1">
                               <span>
                                 {match.status} · INN {match.currentInnings}
                               </span>
@@ -1314,14 +1314,14 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             <h2 className="nb-heading text-xl sm:text-2xl font-extrabold uppercase leading-tight truncate">
                               {match.battingTeam}
                             </h2>
-                            <div className="flex items-center gap-1.5 text-xs text-[#b7c6c2] font-medium mt-0.5">
+                            <div className="flex items-center gap-1.5 text-xs text-[#c7d9ff] font-medium mt-0.5">
                               <span>vs</span>
                               <span
                                 style={{
                                   backgroundColor: bowlingCrest.bg,
                                   color: bowlingCrest.fg,
                                 }}
-                                className="px-1.5 py-0.2 rounded text-[10px] font-extrabold border border-black"
+                                className="px-1.5 py-0.2 rounded text-[10px] font-extrabold border border-[#0b1938]"
                               >
                                 {getTeamCode(match.bowlingTeam)}
                               </span>
@@ -1331,7 +1331,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                         </div>
 
                         <div className="text-right tabular-nums shrink-0">
-                          <div className="nb-heading text-4xl sm:text-5xl font-extrabold text-[#ffe17c] leading-none">
+                          <div className="nb-heading text-4xl sm:text-5xl font-extrabold text-[#93c5fd] leading-none">
                             {match.runs}/{match.wickets}
                           </div>
                           <div className="text-xs font-bold text-white mt-1.5">
@@ -1339,7 +1339,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             {match.runRate.toFixed(2)}
                           </div>
                           {match.target && (
-                            <div className="text-[11px] font-extrabold text-[#b7c6c2] mt-0.5">
+                            <div className="text-[11px] font-extrabold text-[#c7d9ff] mt-0.5">
                               Target {match.target}
                               {requiredRR ? ` · RRR ${requiredRR}` : ""}
                             </div>
@@ -1349,7 +1349,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
                       {/* Innings Progress Bar (No gradient, crisp 2px frame) */}
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#b7c6c2]">
+                        <div className="flex items-center justify-between text-[10px] font-bold uppercase text-[#c7d9ff]">
                           <span>
                             {match.legalBalls}/{inningsTotalLegalBalls} legal balls
                           </span>
@@ -1361,9 +1361,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                                 : "Innings under way"}
                           </span>
                         </div>
-                        <div className="w-full h-2.5 bg-[#272727] border border-[#b7c6c2] rounded overflow-hidden">
+                        <div className="w-full h-2.5 bg-[#1e3a6e] border border-[#c7d9ff] rounded overflow-hidden">
                           <div
-                            className="h-full bg-[#ffe17c] transition-all duration-300"
+                            className="h-full bg-[#2563eb] transition-all duration-300"
                             style={{ width: `${progressPct}%` }}
                           />
                         </div>
@@ -1372,27 +1372,27 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
                     {/* Sage Crease Matchup Grid */}
                     <div className="grid grid-cols-2 gap-3">
-                      <div className="bg-[#b7c6c2] border-2 border-black rounded-xl p-3">
-                        <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#171e19]">
+                      <div className="bg-[#c7d9ff] border-2 border-[#0b1938] rounded-xl p-3">
+                        <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#0b1938]">
                           <TrendingUp size={12} strokeWidth={2.6} aria-hidden="true" />
                           <span>At the Crease</span>
                         </div>
-                        <div className="text-sm font-black text-black truncate mt-1">
+                        <div className="text-sm font-black text-[#0b1938] truncate mt-1">
                           {match.striker || "—"}*
                         </div>
-                        <div className="text-xs font-bold text-[#171e19] truncate">
+                        <div className="text-xs font-bold text-[#0b1938] truncate">
                           {match.nonStriker || "—"}
                         </div>
                       </div>
-                      <div className="bg-[#b7c6c2] border-2 border-black rounded-xl p-3">
-                        <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#171e19]">
+                      <div className="bg-[#c7d9ff] border-2 border-[#0b1938] rounded-xl p-3">
+                        <div className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#0b1938]">
                           <Gauge size={12} strokeWidth={2.6} aria-hidden="true" />
                           <span>Bowling Spell</span>
                         </div>
-                        <div className="text-sm font-black text-black truncate mt-1">
+                        <div className="text-sm font-black text-[#0b1938] truncate mt-1">
                           {match.bowler || "—"}
                         </div>
-                        <div className="text-xs font-bold text-[#171e19]">
+                        <div className="text-xs font-bold text-[#0b1938]">
                           Over #{match.nextUnlockableOver} open to predict
                         </div>
                       </div>
@@ -1400,13 +1400,13 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
                     {/* This Over Bubble Strip + Live Momentum Bars */}
                     <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                      <div className="sm:col-span-7 bg-white border-2 border-black rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-extrabold uppercase text-black shrink-0">
+                      <div className="sm:col-span-7 bg-white border-2 border-[#0b1938] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold uppercase text-[#0b1938] shrink-0">
                           Last 6
                         </span>
                         <div className="flex items-center gap-1.5 overflow-x-auto">
                           {stripBalls.length === 0 ? (
-                            <span className="text-xs font-medium text-[#272727]">
+                            <span className="text-xs font-medium text-[#1e3a6e]">
                               Awaiting first ball...
                             </span>
                           ) : (
@@ -1417,7 +1417,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                                   key={b.seq}
                                   title={`Ov ${b.over - 1}.${b.ballInOver} · seq #${b.seq}`}
                                   style={badge.style}
-                                  className="nb-ball-pop w-7 h-7 rounded-full border-2 border-black flex items-center justify-center text-[11px] font-black shrink-0"
+                                  className="nb-ball-pop w-7 h-7 rounded-full border-2 border-[#0b1938] flex items-center justify-center text-[11px] font-black shrink-0"
                                 >
                                   {badge.label}
                                 </span>
@@ -1428,24 +1428,24 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                       </div>
 
                       {/* Mini Momentum Bar Chart */}
-                      <div className="sm:col-span-5 bg-[#171e19] border-2 border-black rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#b7c6c2] shrink-0">
+                      <div className="sm:col-span-5 bg-[#0b1938] border-2 border-[#0b1938] rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#c7d9ff] shrink-0">
                           <BarChart3 size={12} aria-hidden="true" />
                           <span>Flow</span>
                         </span>
                         <div className="flex items-end gap-1 h-7 flex-1 justify-end">
                           {momentumBalls.length === 0 ? (
-                            <span className="text-[10px] text-[#b7c6c2]">—</span>
+                            <span className="text-[10px] text-[#c7d9ff]">—</span>
                           ) : (
                             momentumBalls.map((b) => {
                               const h = b.isWicket
                                 ? 100
                                 : Math.max(18, Math.min(100, b.totalRunsOnBall * 16));
                               const bg = b.isWicket
-                                ? "#ff5f57"
+                                ? "#f43f5e"
                                 : b.runsBatter >= 4
-                                  ? "#ffe17c"
-                                  : "#b7c6c2";
+                                  ? "#2563eb"
+                                  : "#c7d9ff";
                               return (
                                 <span
                                   key={b.seq}
@@ -1468,15 +1468,15 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* Infinite Charcoal Broadcast Ticker */}
-      <div className="bg-[#171e19] border-b-2 border-black py-3 overflow-hidden select-none">
+      <div className="bg-[#0b1938] border-b-2 border-[#0b1938] py-3 overflow-hidden select-none">
         <div className="nb-marquee-track">
           {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
             <span
               key={`${item}-${idx}`}
-              className="nb-heading text-base sm:text-lg font-extrabold uppercase text-[#b7c6c2] opacity-60 mx-7 whitespace-nowrap inline-flex items-center gap-6"
+              className="nb-heading text-base sm:text-lg font-extrabold uppercase text-[#c7d9ff] opacity-60 mx-7 whitespace-nowrap inline-flex items-center gap-6"
             >
               <span>{item}</span>
-              <Zap size={14} className="text-[#ffe17c]" fill="#ffe17c" aria-hidden="true" />
+              <Zap size={14} className="text-[#93c5fd]" fill="#60a5fa" aria-hidden="true" />
             </span>
           ))}
         </div>
@@ -1487,16 +1487,16 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
         <section
           ref={workbenchRef}
           aria-label="Interactive match centre"
-          className="bg-white border-b-2 border-black py-8 px-4 sm:px-6"
+          className="bg-white border-b-2 border-[#0b1938] py-8 px-4 sm:px-6"
         >
           <div className="max-w-6xl mx-auto space-y-5">
             {/* Compact Match Stats Ribbon */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {[
-                { label: "Fours", value: matchStats.fours, bg: "#b7c6c2", Icon: Zap },
-                { label: "Sixes", value: matchStats.sixes, bg: "#ffe17c", Icon: Flame },
+                { label: "Fours", value: matchStats.fours, bg: "#c7d9ff", Icon: Zap },
+                { label: "Sixes", value: matchStats.sixes, bg: "#2563eb", Icon: Flame },
                 { label: "Extras", value: matchStats.extras, bg: "#ffffff", Icon: AlertTriangle },
-                { label: "Dot Balls", value: matchStats.dots, bg: "#f4f4f5", Icon: ShieldCheck },
+                { label: "Dot Balls", value: matchStats.dots, bg: "#f1f5f9", Icon: ShieldCheck },
               ].map(({ label, value, bg, Icon }) => (
                 <div
                   key={label}
@@ -1504,14 +1504,14 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                   className="nb-card rounded-xl px-4 py-2.5 flex items-center justify-between"
                 >
                   <div>
-                    <div className="text-[10px] font-extrabold uppercase text-[#171e19]">
+                    <div className={`text-[10px] font-extrabold uppercase ${bg === "#2563eb" ? "text-[#c7d9ff]" : "text-[#0b1938]"}`}>
                       {label}
                     </div>
-                    <div className="nb-heading text-2xl font-extrabold text-black leading-none mt-0.5 tabular-nums">
+                    <div className={`nb-heading text-2xl font-extrabold leading-none mt-0.5 tabular-nums ${bg === "#2563eb" ? "text-white" : "text-[#0b1938]"}`}>
                       {value}
                     </div>
                   </div>
-                  <Icon size={20} strokeWidth={2.4} className="text-black opacity-80" aria-hidden="true" />
+                  <Icon size={20} strokeWidth={2.4} className={`opacity-90 ${bg === "#2563eb" ? "text-white" : "text-[#0b1938]"}`} aria-hidden="true" />
                 </div>
               ))}
             </div>
@@ -1524,17 +1524,17 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     key={sum.innings}
                     aria-label={`Innings ${sum.innings} AI summary`}
                     className={`nb-card-lg rounded-2xl p-4 sm:p-5 ${
-                      sum.innings === 1 ? "bg-[#ffe17c]" : "bg-[#b7c6c2]"
+                      sum.innings === 1 ? "bg-[#eaf1ff]" : "bg-[#c7d9ff]"
                     }`}
                   >
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white border-2 border-black rounded-full text-[10px] font-extrabold uppercase mb-2">
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-white border-2 border-[#0b1938] rounded-full text-[10px] font-extrabold uppercase mb-2">
                       <Sparkles size={11} strokeWidth={2.6} aria-hidden="true" />
                       <span>AI Innings {sum.innings} Summary</span>
                     </div>
-                    <h3 className="nb-heading text-xl font-extrabold text-black mb-2">
+                    <h3 className="nb-heading text-xl font-extrabold text-[#0b1938] mb-2">
                       {sum.team} · {sum.totalRuns}/{sum.totalWickets} ({sum.overs})
                     </h3>
-                    <ul className="space-y-1.5 text-xs sm:text-sm font-bold text-black list-disc pl-5">
+                    <ul className="space-y-1.5 text-xs sm:text-sm font-bold text-[#0b1938] list-disc pl-5">
                       {sum.highlights.map((h, i) => (
                         <li key={i}>{h}</li>
                       ))}
@@ -1547,10 +1547,10 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
             {/* Workbench Header + Primary Section Tabs */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="nb-heading text-2xl sm:text-3xl font-extrabold uppercase text-black">
+                <h2 className="nb-heading text-2xl sm:text-3xl font-extrabold uppercase text-[#0b1938]">
                   Live Match Workbench
                 </h2>
-                <p className="text-xs sm:text-sm font-medium text-[#272727]">
+                <p className="text-xs sm:text-sm font-medium text-[#1e3a6e]">
                   Real-time commentary, over predictions, fan chat, and verified match Q&amp;A.
                 </p>
               </div>
@@ -1566,8 +1566,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     aria-current={tab === id ? "page" : undefined}
                     className={`nb-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
                       tab === id
-                        ? "bg-black text-[#ffe17c]"
-                        : "bg-white text-black hover:bg-[#ffe17c]"
+                        ? "bg-[#2563eb] text-white"
+                        : "bg-white text-[#0b1938] hover:bg-[#c7d9ff]"
                     }`}
                   >
                     <Icon size={14} strokeWidth={2.5} aria-hidden="true" />
@@ -1587,17 +1587,17 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     aria-label="Ball by ball feed"
                     className="nb-card-lg bg-white rounded-2xl p-4 sm:p-5 space-y-3"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0b1938] pb-3">
                       <div className="flex items-center gap-2">
                         <Activity size={18} strokeWidth={2.6} aria-hidden="true" />
-                        <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        <h3 className="nb-heading text-xl font-extrabold uppercase text-[#0b1938]">
                           Ball-by-Ball Feed
                         </h3>
                       </div>
 
                       {/* Filter chips */}
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <Filter size={13} className="text-[#272727] mr-0.5" aria-hidden="true" />
+                        <Filter size={13} className="text-[#1e3a6e] mr-0.5" aria-hidden="true" />
                         {(
                           [
                             ["all", "All"],
@@ -1610,10 +1610,10 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             key={fId}
                             type="button"
                             onClick={() => setFeedFilter(fId)}
-                            className={`px-2.5 py-1 rounded-lg border-2 border-black text-[11px] font-extrabold cursor-pointer transition-colors ${
+                            className={`px-2.5 py-1 rounded-lg border-2 border-[#0b1938] text-[11px] font-extrabold cursor-pointer transition-colors ${
                               feedFilter === fId
-                                ? "bg-black text-[#ffe17c]"
-                                : "bg-[#f4f4f5] text-black hover:bg-[#ffe17c]"
+                                ? "bg-[#2563eb] text-white"
+                                : "bg-[#f1f5f9] text-[#0b1938] hover:bg-[#c7d9ff]"
                             }`}
                           >
                             {fLabel}
@@ -1623,7 +1623,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     </div>
 
                     {filteredBalls.length === 0 ? (
-                      <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-10 text-center text-sm font-bold text-black">
+                      <div className="bg-[#f1f5f9] border-2 border-dashed border-[#1e3a6e] rounded-xl p-10 text-center text-sm font-bold text-[#0b1938]">
                         {balls.length === 0
                           ? "Waiting for the first delivery..."
                           : `No ${feedFilter} deliveries recorded yet.`}
@@ -1635,24 +1635,24 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                           return (
                             <article
                               key={ball.seq}
-                              className="nb-ball-pop flex items-start gap-3 bg-white border-2 border-black rounded-xl p-3"
+                              className="nb-ball-pop flex items-start gap-3 bg-white border-2 border-[#0b1938] rounded-xl p-3"
                             >
                               <div
                                 style={badge.style}
-                                className="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center text-sm font-black shrink-0"
+                                className="w-10 h-10 rounded-full border-2 border-[#0b1938] flex items-center justify-center text-sm font-black shrink-0"
                               >
                                 {badge.label}
                               </div>
                               <div className="min-w-0 flex-1">
-                                <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#272727]">
+                                <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#1e3a6e]">
                                   <span className="font-mono">
                                     Ov {ball.over - 1}.{ball.ballInOver} · seq #{ball.seq}
                                   </span>
-                                  <span className="px-2 py-0.5 bg-[#171e19] text-[#ffe17c] rounded font-extrabold tabular-nums">
+                                  <span className="px-2 py-0.5 bg-[#0b1938] text-[#93c5fd] rounded font-extrabold tabular-nums">
                                     {ball.totalRuns}/{ball.totalWickets}
                                   </span>
                                 </div>
-                                <p className="text-sm font-bold text-black mt-1 leading-snug">
+                                <p className="text-sm font-bold text-[#0b1938] mt-1 leading-snug">
                                   {ball.commentary ||
                                     `${ball.bowler} to ${ball.batter} — ${
                                       ball.isWicket
@@ -1675,20 +1675,20 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 {tab === "predict" && (
                   <section
                     aria-label="Over run predictions"
-                    className="nb-card-lg bg-[#ffe17c] rounded-2xl p-5 space-y-4"
+                    className="nb-card-lg bg-[#eaf1ff] rounded-2xl p-5 space-y-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#0b1938] pb-3">
                       <div>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border-2 border-black rounded-lg text-[10px] font-extrabold uppercase mb-1">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 bg-white border-2 border-[#0b1938] rounded-lg text-[10px] font-extrabold uppercase mb-1">
                           <ShieldCheck size={11} strokeWidth={2.5} aria-hidden="true" />
                           <span>Locked on Ball 1</span>
                         </span>
-                        <h3 className="nb-heading text-2xl font-extrabold uppercase text-black">
+                        <h3 className="nb-heading text-2xl font-extrabold uppercase text-[#0b1938]">
                           Predict Innings {match.currentInnings}, Over{" "}
                           {match.nextUnlockableOver}
                         </h3>
                       </div>
-                      <div className="px-3 py-1.5 bg-[#171e19] text-[#ffe17c] border-2 border-black rounded-xl text-xs font-extrabold">
+                      <div className="px-3 py-1.5 bg-[#0b1938] text-[#93c5fd] border-2 border-[#0b1938] rounded-xl text-xs font-extrabold">
                         Exact +10 · Adjacent +3
                       </div>
                     </div>
@@ -1704,8 +1704,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             onClick={() => handlePredict(bucket)}
                             className={`nb-btn py-4 text-base font-extrabold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
                               selected
-                                ? "bg-[#171e19] text-[#ffe17c]"
-                                : "bg-white text-black hover:bg-[#b7c6c2]"
+                                ? "bg-[#2563eb] text-white"
+                                : "bg-white text-[#0b1938] hover:bg-[#c7d9ff]"
                             }`}
                           >
                             {bucket} runs
@@ -1717,7 +1717,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {predFeedback && (
                       <p
                         role="status"
-                        className="nb-card bg-white text-black rounded-xl px-3 py-2 text-xs font-extrabold flex items-center gap-1.5"
+                        className="nb-card bg-white text-[#0b1938] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center gap-1.5"
                       >
                         <CheckCircle2 size={14} strokeWidth={2.6} aria-hidden="true" />
                         <span>{predFeedback}</span>
@@ -1726,7 +1726,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {predError && (
                       <p
                         role="alert"
-                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center gap-1.5"
+                        className="nb-card bg-[#0b1938] text-[#93c5fd] rounded-xl px-3 py-2 text-xs font-extrabold flex items-center gap-1.5"
                       >
                         <AlertTriangle size={14} strokeWidth={2.6} aria-hidden="true" />
                         <span>{predError}</span>
@@ -1735,14 +1735,14 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
                     {myPredictions.length > 0 && (
                       <div className="pt-2 space-y-2">
-                        <h4 className="text-xs font-extrabold uppercase text-black">
+                        <h4 className="text-xs font-extrabold uppercase text-[#0b1938]">
                           Your Prediction Ledger
                         </h4>
                         <div className="space-y-1.5">
                           {myPredictions.slice(0, 6).map((p) => (
                             <div
                               key={p.id}
-                              className="flex justify-between items-center bg-white border-2 border-black rounded-xl px-3 py-2 text-xs font-bold text-black"
+                              className="flex justify-between items-center bg-white border-2 border-[#0b1938] rounded-xl px-3 py-2 text-xs font-bold text-[#0b1938]"
                             >
                               <span>
                                 Inn {p.innings} · Over {p.over}:{" "}
@@ -1750,7 +1750,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                                   {p.bucket}
                                 </strong>
                               </span>
-                              <span className="px-2 py-0.5 rounded bg-[#b7c6c2] border border-black font-extrabold">
+                              <span className="px-2 py-0.5 rounded bg-[#c7d9ff] border border-[#0b1938] font-extrabold">
                                 {p.scored
                                   ? `${p.actualRuns} runs · +${p.points} pts`
                                   : "Pending"}
@@ -1769,20 +1769,20 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     aria-label="Prediction leaderboard"
                     className="nb-card-lg bg-white rounded-2xl p-5 space-y-3"
                   >
-                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                    <div className="flex items-center justify-between border-b-2 border-[#0b1938] pb-2.5">
                       <div className="flex items-center gap-2">
                         <Trophy size={18} strokeWidth={2.6} aria-hidden="true" />
-                        <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        <h3 className="nb-heading text-xl font-extrabold uppercase text-[#0b1938]">
                           Live Leaderboard
                         </h3>
                       </div>
-                      <span className="px-2.5 py-0.5 bg-[#b7c6c2] border-2 border-black rounded-lg text-[11px] font-extrabold text-black">
+                      <span className="px-2.5 py-0.5 bg-[#c7d9ff] border-2 border-[#0b1938] rounded-lg text-[11px] font-extrabold text-[#0b1938]">
                         {leaderboard.length} Fans
                       </span>
                     </div>
 
                     {leaderboard.length === 0 ? (
-                      <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-8 text-center text-sm font-bold text-black">
+                      <div className="bg-[#f1f5f9] border-2 border-dashed border-[#1e3a6e] rounded-xl p-8 text-center text-sm font-bold text-[#0b1938]">
                         No predictions scored yet. Place the first prediction!
                       </div>
                     ) : (
@@ -1790,31 +1790,31 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                         {leaderboard.map((row) => (
                           <li
                             key={row.userId}
-                            className={`flex items-center justify-between border-2 border-black rounded-xl px-4 py-3 ${
+                            className={`flex items-center justify-between border-2 border-[#0b1938] rounded-xl px-4 py-3 ${
                               row.rank === 1
-                                ? "bg-[#ffe17c] nb-shadow-4"
+                                ? "bg-[#eaf1ff] nb-shadow-4"
                                 : row.rank === 2
-                                  ? "bg-[#b7c6c2]"
+                                  ? "bg-[#c7d9ff]"
                                   : "bg-white"
                             }`}
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="w-8 h-8 bg-black text-[#ffe17c] rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0">
+                              <span className="w-8 h-8 bg-[#0b1938] text-[#93c5fd] rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0">
                                 {row.rank === 1 ? (
                                   <Award size={16} aria-hidden="true" />
                                 ) : (
                                   `#${row.rank}`
                                 )}
                               </span>
-                              <span className="text-sm font-extrabold text-black truncate">
+                              <span className="text-sm font-extrabold text-[#0b1938] truncate">
                                 {row.name}
                               </span>
                             </div>
                             <div className="text-right tabular-nums shrink-0">
-                              <span className="text-sm font-black text-black">
+                              <span className="text-sm font-black text-[#0b1938]">
                                 {row.points} pts
                               </span>
-                              <span className="block text-[10px] font-bold text-[#171e19]">
+                              <span className="block text-[10px] font-bold text-[#0b1938]">
                                 {row.exactHits} exact · {row.adjacentHits} close
                               </span>
                             </div>
@@ -1831,37 +1831,37 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     aria-label="Live fan chat"
                     className="nb-card-lg bg-white rounded-2xl p-4 sm:p-5 space-y-3"
                   >
-                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                    <div className="flex items-center justify-between border-b-2 border-[#0b1938] pb-2.5">
                       <div className="flex items-center gap-2">
                         <MessageSquare size={18} strokeWidth={2.6} aria-hidden="true" />
-                        <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        <h3 className="nb-heading text-xl font-extrabold uppercase text-[#0b1938]">
                           Moderated Fan Chat
                         </h3>
                       </div>
-                      <span className="px-2 py-0.5 bg-[#ffe17c] border-2 border-black rounded-lg text-[10px] font-extrabold text-black">
+                      <span className="px-2 py-0.5 bg-[#eaf1ff] border-2 border-[#0b1938] rounded-lg text-[10px] font-extrabold text-[#0b1938]">
                         5 msgs / 10s
                       </span>
                     </div>
 
                     <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
                       {chatMessages.length === 0 ? (
-                        <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-8 text-center text-xs font-bold text-black">
+                        <div className="bg-[#f1f5f9] border-2 border-dashed border-[#1e3a6e] rounded-xl p-8 text-center text-xs font-bold text-[#0b1938]">
                           No messages yet. Cheer for your team!
                         </div>
                       ) : (
                         chatMessages.map((msg) => (
                           <div
                             key={msg.id}
-                            className="flex items-start gap-2.5 bg-[#b7c6c2] border-2 border-black rounded-xl px-3 py-2 text-xs sm:text-sm"
+                            className="flex items-start gap-2.5 bg-[#c7d9ff] border-2 border-[#0b1938] rounded-xl px-3 py-2 text-xs sm:text-sm"
                           >
-                            <span className="w-6 h-6 rounded bg-[#171e19] text-[#ffe17c] text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
+                            <span className="w-6 h-6 rounded bg-[#0b1938] text-[#93c5fd] text-[10px] font-extrabold flex items-center justify-center shrink-0 mt-0.5">
                               {getUserInitials(msg.userName)}
                             </span>
                             <div className="min-w-0">
-                              <span className="font-black text-black">
+                              <span className="font-black text-[#0b1938]">
                                 {msg.userName}:{" "}
                               </span>
-                              <span className="font-medium text-black">
+                              <span className="font-medium text-[#0b1938]">
                                 {msg.text}
                               </span>
                             </div>
@@ -1873,7 +1873,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {chatError && (
                       <p
                         role="alert"
-                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
+                        className="nb-card bg-[#0b1938] text-[#93c5fd] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
                       >
                         <AlertTriangle size={14} aria-hidden="true" />
                         <span>{chatError}</span>
@@ -1891,12 +1891,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             : "Log in to chat..."
                         }
                         aria-label="Fan chat message"
-                        className="flex-1 bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+                        className="flex-1 bg-white border-2 border-[#0b1938] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b1938] focus:outline-none focus:bg-[#eaf1ff]"
                       />
                       <button
                         type="submit"
                         disabled={chatBusy}
-                        className="nb-btn inline-flex items-center gap-1.5 px-5 py-2.5 bg-black text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
+                        className="nb-btn inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0b1938] text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
                       >
                         <Send size={13} strokeWidth={2.5} aria-hidden="true" />
                         <span>Send</span>
@@ -1909,16 +1909,16 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 {tab === "ask" && (
                   <section
                     aria-label="Ask the match AI"
-                    className="nb-card-lg bg-[#b7c6c2] rounded-2xl p-5 space-y-4"
+                    className="nb-card-lg bg-[#c7d9ff] rounded-2xl p-5 space-y-4"
                   >
-                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                    <div className="flex items-center justify-between border-b-2 border-[#0b1938] pb-2.5">
                       <div className="flex items-center gap-2">
                         <Bot size={18} strokeWidth={2.6} aria-hidden="true" />
-                        <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        <h3 className="nb-heading text-xl font-extrabold uppercase text-[#0b1938]">
                           Ask The Match AI
                         </h3>
                       </div>
-                      <span className="px-2 py-0.5 bg-white border-2 border-black rounded-lg text-[10px] font-extrabold text-black">
+                      <span className="px-2 py-0.5 bg-white border-2 border-[#0b1938] rounded-lg text-[10px] font-extrabold text-[#0b1938]">
                         DB-Grounded Only
                       </span>
                     </div>
@@ -1937,7 +1937,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                             setAskInput(preset);
                             submitAskQuestion(preset);
                           }}
-                          className="nb-btn px-3 py-1.5 bg-white hover:bg-[#ffe17c] text-black text-xs font-bold cursor-pointer"
+                          className="nb-btn px-3 py-1.5 bg-white hover:bg-[#c7d9ff] text-[#0b1938] text-xs font-bold cursor-pointer"
                         >
                           {preset}
                         </button>
@@ -1957,7 +1957,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                         onChange={(e) => setAskInput(e.target.value)}
                         placeholder="Ask strictly from stored match data..."
                         aria-label="Ask a question about this match"
-                        className="flex-1 bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+                        className="flex-1 bg-white border-2 border-[#0b1938] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b1938] focus:outline-none focus:bg-[#eaf1ff]"
                       />
                       {speechSupported && (
                         <button
@@ -1969,8 +1969,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                           aria-pressed={listening}
                           className={`nb-btn px-3.5 py-2.5 cursor-pointer ${
                             listening
-                              ? "bg-[#ffe17c] text-black"
-                              : "bg-white text-black"
+                              ? "bg-[#2563eb] text-white"
+                              : "bg-white text-[#0b1938]"
                           }`}
                         >
                           {listening ? (
@@ -1983,7 +1983,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                       <button
                         type="submit"
                         disabled={askBusy}
-                        className="nb-btn inline-flex items-center gap-1.5 px-5 py-2.5 bg-black text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
+                        className="nb-btn inline-flex items-center gap-1.5 px-5 py-2.5 bg-[#0b1938] text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
                       >
                         <Sparkles size={13} strokeWidth={2.5} aria-hidden="true" />
                         <span>Ask</span>
@@ -1993,7 +1993,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {askBusy && (
                       <p
                         role="status"
-                        className="text-xs font-bold text-black animate-pulse"
+                        className="text-xs font-bold text-[#0b1938] animate-pulse"
                       >
                         Checking stored match data...
                       </p>
@@ -2001,7 +2001,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {askError && (
                       <p
                         role="alert"
-                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
+                        className="nb-card bg-[#0b1938] text-[#93c5fd] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
                       >
                         <AlertTriangle size={14} aria-hidden="true" />
                         <span>{askError}</span>
@@ -2010,9 +2010,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     {askAnswer && (
                       <div
                         role="status"
-                        className="nb-card bg-[#171e19] text-white rounded-xl p-4 text-sm font-bold leading-relaxed"
+                        className="nb-card bg-[#0b1938] text-white rounded-xl p-4 text-sm font-bold leading-relaxed"
                       >
-                        <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#ffe17c] mb-1">
+                        <div className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#93c5fd] mb-1">
                           <CheckCircle2 size={12} aria-hidden="true" />
                           <span>Verified Answer</span>
                         </div>
@@ -2025,17 +2025,17 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
               {/* Right Persistent Side Rail */}
               <aside className="lg:col-span-4 space-y-4">
-                <div className="nb-card bg-[#ffe17c] rounded-2xl p-4 space-y-3">
+                <div className="nb-card bg-[#eaf1ff] rounded-2xl p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <h4 className="nb-heading text-lg font-extrabold uppercase text-black inline-flex items-center gap-1.5">
+                    <h4 className="nb-heading text-lg font-extrabold uppercase text-[#0b1938] inline-flex items-center gap-1.5">
                       <Target size={16} strokeWidth={2.6} aria-hidden="true" />
                       <span>Quick Predict</span>
                     </h4>
-                    <span className="px-2 py-0.5 bg-white border-2 border-black rounded text-[10px] font-extrabold">
+                    <span className="px-2 py-0.5 bg-white border-2 border-[#0b1938] rounded text-[10px] font-extrabold">
                       Ov {match.nextUnlockableOver}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-black">
+                  <p className="text-xs font-bold text-[#0b1938]">
                     Runs in next over? +10 exact, +3 adjacent.
                   </p>
                   <div className="grid grid-cols-3 gap-2">
@@ -2047,8 +2047,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                         onClick={() => handlePredict(bucket)}
                         className={`nb-btn py-2 text-xs font-extrabold cursor-pointer disabled:opacity-60 ${
                           nextOverPrediction?.bucket === bucket
-                            ? "bg-black text-[#ffe17c]"
-                            : "bg-white text-black"
+                            ? "bg-[#2563eb] text-white"
+                            : "bg-white text-[#0b1938]"
                         }`}
                       >
                         {bucket}
@@ -2059,20 +2059,20 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
 
                 <div className="nb-card bg-white rounded-2xl p-4 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <h4 className="nb-heading text-lg font-extrabold uppercase text-black inline-flex items-center gap-1.5">
+                    <h4 className="nb-heading text-lg font-extrabold uppercase text-[#0b1938] inline-flex items-center gap-1.5">
                       <Trophy size={16} strokeWidth={2.6} aria-hidden="true" />
                       <span>Top Predictors</span>
                     </h4>
                     <button
                       type="button"
                       onClick={() => setTab("board")}
-                      className="text-xs font-extrabold underline text-black cursor-pointer"
+                      className="text-xs font-extrabold underline text-[#0b1938] cursor-pointer"
                     >
                       View all
                     </button>
                   </div>
                   {leaderboard.length === 0 ? (
-                    <p className="text-xs font-medium text-[#272727]">
+                    <p className="text-xs font-medium text-[#1e3a6e]">
                       Rankings appear once the first over finishes.
                     </p>
                   ) : (
@@ -2080,7 +2080,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                       {leaderboard.slice(0, 3).map((row) => (
                         <div
                           key={row.userId}
-                          className="flex items-center justify-between bg-[#f4f4f5] border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-bold text-black"
+                          className="flex items-center justify-between bg-[#f1f5f9] border-2 border-[#0b1938] rounded-lg px-2.5 py-1.5 text-xs font-bold text-[#0b1938]"
                         >
                           <span className="truncate">
                             #{row.rank} {row.name}
@@ -2100,16 +2100,16 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       )}
 
       {/* Problem vs Solution Section */}
-      <section className="bg-white border-b-2 border-black py-12 px-4 sm:px-6">
+      <section className="bg-white border-b-2 border-[#0b1938] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-3xl p-6 sm:p-8 opacity-75">
-            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase mb-4">
+          <div className="bg-[#f1f5f9] border-2 border-dashed border-[#1e3a6e] rounded-3xl p-6 sm:p-8 opacity-75">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-[#0b1938] rounded-full text-xs font-extrabold uppercase mb-4">
               Legacy Scoreboards
             </span>
-            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-black mb-4">
+            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-[#0b1938] mb-4">
               Lagging feeds break the moment.
             </h3>
-            <ul className="space-y-2.5 text-sm font-bold text-[#272727]">
+            <ul className="space-y-2.5 text-sm font-bold text-[#1e3a6e]">
               {[
                 "Blind polling drops wickets on flaky mobile networks",
                 "Global scans stall when thousands open one match",
@@ -2117,21 +2117,21 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 "AI wrappers hallucinate runs, averages, and trivia",
               ].map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <XCircle size={16} className="shrink-0 mt-0.5 text-[#272727]" aria-hidden="true" />
+                  <XCircle size={16} className="shrink-0 mt-0.5 text-[#1e3a6e]" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="nb-card-lg bg-[#ffe17c] rounded-3xl p-6 sm:p-8">
-            <span className="inline-block px-3 py-1 bg-black text-[#ffe17c] border-2 border-black rounded-full text-xs font-extrabold uppercase mb-4">
+          <div className="nb-card-lg bg-[#eaf1ff] rounded-3xl p-6 sm:p-8">
+            <span className="inline-block px-3 py-1 bg-[#0b1938] text-[#93c5fd] border-2 border-[#0b1938] rounded-full text-xs font-extrabold uppercase mb-4">
               Krikbuzz Live
             </span>
-            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-black mb-4">
+            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-[#0b1938] mb-4">
               Deterministic speed. Real fun.
             </h3>
-            <ul className="space-y-2.5 text-sm font-bold text-black">
+            <ul className="space-y-2.5 text-sm font-bold text-[#0b1938]">
               {[
                 "Strict seq replay fills every missed ball in order",
                 "Per-match WS rooms + Redis Pub/Sub scale horizontally",
@@ -2139,7 +2139,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 "Numeric grounding guard blocks invented AI numbers",
               ].map((line) => (
                 <li key={line} className="flex items-start gap-2">
-                  <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-black" aria-hidden="true" />
+                  <CheckCircle2 size={16} className="shrink-0 mt-0.5 text-[#0b1938]" aria-hidden="true" />
                   <span>{line}</span>
                 </li>
               ))}
@@ -2149,10 +2149,10 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* 3-Column Feature Grid */}
-      <section className="nb-dots border-b-2 border-black py-12 px-4 sm:px-6">
+      <section className="nb-dots border-b-2 border-[#0b1938] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto space-y-6">
           <div className="text-center max-w-2xl mx-auto">
-            <h2 className="nb-heading text-3xl sm:text-4xl font-extrabold uppercase text-black">
+            <h2 className="nb-heading text-3xl sm:text-4xl font-extrabold uppercase text-[#0b1938]">
               Engineered for Match-Day Spikes
             </h2>
           </div>
@@ -2162,13 +2162,13 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 key={title}
                 className="nb-feature-card nb-card bg-white rounded-2xl p-5 space-y-3"
               >
-                <div className="nb-icon-box w-14 h-14 bg-[#b7c6c2] border-2 border-black rounded-xl flex items-center justify-center transition-colors">
-                  <Icon size={26} strokeWidth={2.4} className="text-black" aria-hidden="true" />
+                <div className="nb-icon-box w-14 h-14 bg-[#c7d9ff] border-2 border-[#0b1938] rounded-xl flex items-center justify-center transition-colors">
+                  <Icon size={26} strokeWidth={2.4} className="text-[#0b1938]" aria-hidden="true" />
                 </div>
-                <h3 className="nb-heading text-2xl font-extrabold text-black">
+                <h3 className="nb-heading text-2xl font-extrabold text-[#0b1938]">
                   {title}
                 </h3>
-                <p className="text-sm font-medium text-[#272727] leading-relaxed">
+                <p className="text-sm font-medium text-[#1e3a6e] leading-relaxed">
                   {body}
                 </p>
               </div>
@@ -2178,7 +2178,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* Dark Mode: How Reconnect Replay Works */}
-      <section className="bg-[#171e19] text-white border-b-2 border-black py-12 px-4 sm:px-6">
+      <section className="bg-[#0b1938] text-white border-b-2 border-[#0b1938] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto space-y-8">
           <div className="text-center">
             <h2 className="nb-heading text-3xl sm:text-4xl font-extrabold uppercase text-white">
@@ -2188,20 +2188,20 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
           <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">
             <div
               aria-hidden="true"
-              className="hidden md:block absolute top-12 left-[16%] right-[16%] h-1 bg-[#272727]"
+              className="hidden md:block absolute top-12 left-[16%] right-[16%] h-1 bg-[#1e3a6e]"
             />
             {[
               {
                 num: "01",
                 title: "Queue Live Frames",
                 desc: "Socket joins room immediately and buffers any live balls arriving during handshake.",
-                borderColor: "#b7c6c2",
+                borderColor: "#60a5fa",
               },
               {
                 num: "02",
                 title: "Replay Missed Seq",
                 desc: "Postgres returns every ball with seq > since in strict ascending order.",
-                borderColor: "#ffe17c",
+                borderColor: "#2563eb",
               },
               {
                 num: "03",
@@ -2216,14 +2216,14 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               >
                 <div
                   style={{ borderColor: step.borderColor }}
-                  className="w-24 h-24 rounded-full bg-[#171e19] border-4 flex items-center justify-center nb-heading text-3xl font-extrabold text-white z-10"
+                  className="w-24 h-24 rounded-full bg-[#0b1938] border-4 flex items-center justify-center nb-heading text-3xl font-extrabold text-white z-10"
                 >
                   {step.num}
                 </div>
-                <h3 className="nb-heading text-xl font-extrabold text-[#ffe17c]">
+                <h3 className="nb-heading text-xl font-extrabold text-[#93c5fd]">
                   {step.title}
                 </h3>
-                <p className="text-sm text-[#b7c6c2] max-w-xs font-medium">
+                <p className="text-sm text-[#c7d9ff] max-w-xs font-medium">
                   {step.desc}
                 </p>
               </div>
@@ -2233,43 +2233,43 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* 3-Column Use Case Personas Bento */}
-      <section className="bg-white border-b-2 border-black py-12 px-4 sm:px-6">
+      <section className="bg-white border-b-2 border-[#0b1938] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="nb-card bg-[#b7c6c2] rounded-2xl p-6 space-y-3">
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+          <div className="nb-card bg-[#c7d9ff] rounded-2xl p-6 space-y-3">
+            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-[#0b1938] rounded-full text-xs font-extrabold uppercase text-[#0b1938]">
               <Users size={12} strokeWidth={2.6} aria-hidden="true" />
               <span>Fans</span>
             </span>
-            <h3 className="nb-heading text-2xl font-extrabold text-black">
+            <h3 className="nb-heading text-2xl font-extrabold text-[#0b1938]">
               Never Miss a Wicket
             </h3>
-            <p className="text-sm font-medium text-black">
+            <p className="text-sm font-medium text-[#0b1938]">
               Live mobile scoreboard, wicket push alerts, offline PWA cache, and
               friendly over predictions.
             </p>
           </div>
-          <div className="nb-card-lg bg-[#ffe17c] rounded-2xl p-6 space-y-3">
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+          <div className="nb-card-lg bg-[#eaf1ff] rounded-2xl p-6 space-y-3">
+            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-[#0b1938] rounded-full text-xs font-extrabold uppercase text-[#0b1938]">
               <ShieldCheck size={12} strokeWidth={2.6} aria-hidden="true" />
               <span>Admins</span>
             </span>
-            <h3 className="nb-heading text-2xl font-extrabold text-black">
+            <h3 className="nb-heading text-2xl font-extrabold text-[#0b1938]">
               Control Live Demos
             </h3>
-            <p className="text-sm font-medium text-black">
+            <p className="text-sm font-medium text-[#0b1938]">
               Server-enforced admin role unlocks ball simulation, safe fan-chat
               moderation, and repeatable benchmarks.
             </p>
           </div>
-          <div className="nb-card bg-[#272727] text-white rounded-2xl p-6 space-y-3">
-            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+          <div className="nb-card bg-[#1e3a6e] text-white rounded-2xl p-6 space-y-3">
+            <span className="inline-flex items-center gap-1 px-3 py-1 bg-white border-2 border-[#0b1938] rounded-full text-xs font-extrabold uppercase text-[#0b1938]">
               <Server size={12} strokeWidth={2.6} aria-hidden="true" />
               <span>Engineers</span>
             </span>
             <h3 className="nb-heading text-2xl font-extrabold text-white">
               Scale Without Sweat
             </h3>
-            <p className="text-sm font-medium text-[#b7c6c2]">
+            <p className="text-sm font-medium text-[#c7d9ff]">
               Docker Compose runs 2 hub instances backed by Redis Pub/Sub and
               PostgreSQL transactional sequencing.
             </p>
@@ -2278,7 +2278,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* Testimonials Strip (Asymmetric Corners) */}
-      <section className="bg-[#b7c6c2] border-b-2 border-black py-12 px-4 sm:px-6">
+      <section className="bg-[#c7d9ff] border-b-2 border-[#0b1938] py-12 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
           {TESTIMONIALS.map((t) => (
             <blockquote
@@ -2293,17 +2293,17 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                   <Star
                     key={i}
                     size={16}
-                    fill="#ffbc2e"
-                    color="#000000"
+                    fill="#f59e0b"
+                    color="#0b1938"
                     strokeWidth={1.8}
                     aria-hidden="true"
                   />
                 ))}
               </div>
-              <p className="text-sm font-bold text-black leading-relaxed">
+              <p className="text-sm font-bold text-[#0b1938] leading-relaxed">
                 &ldquo;{t.quote}&rdquo;
               </p>
-              <footer className="text-xs font-extrabold text-[#171e19] uppercase">
+              <footer className="text-xs font-extrabold text-[#0b1938] uppercase">
                 {t.name} · {t.role}
               </footer>
             </blockquote>
@@ -2312,12 +2312,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* Final CTA */}
-      <section className="nb-dots border-b-2 border-black py-12 px-4 sm:px-6 text-center">
+      <section className="nb-dots border-b-2 border-[#0b1938] py-12 px-4 sm:px-6 text-center">
         <div className="max-w-3xl mx-auto space-y-5">
-          <h2 className="nb-heading text-4xl sm:text-5xl font-extrabold uppercase text-black leading-tight">
+          <h2 className="nb-heading text-4xl sm:text-5xl font-extrabold uppercase text-[#0b1938] leading-tight">
             Ready for the Next Over?
           </h2>
-          <p className="text-sm sm:text-base font-bold text-black">
+          <p className="text-sm sm:text-base font-bold text-[#0b1938]">
             Jump straight into predictions, fan chat, or Ask Match AI.
           </p>
           <div className="flex flex-wrap justify-center gap-4">
@@ -2330,7 +2330,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                   setAuthMode("signup");
                 }
               }}
-              className="nb-btn-lg inline-flex items-center gap-2 bg-black text-white px-8 py-4 text-sm font-extrabold uppercase cursor-pointer"
+              className="nb-btn-lg inline-flex items-center gap-2 bg-[#0b1938] text-white px-8 py-4 text-sm font-extrabold uppercase cursor-pointer"
             >
               <span>
                 {user ? "Make a Prediction" : "Create Free Fan Account"}
@@ -2342,54 +2342,54 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       </section>
 
       {/* 4-Column Charcoal Footer */}
-      <footer className="bg-[#171e19] text-white py-10 px-4 sm:px-6">
+      <footer className="bg-[#0b1938] text-white py-10 px-4 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-xs">
           <div className="space-y-2 col-span-2 md:col-span-1">
-            <div className="inline-flex items-center gap-2 nb-heading text-xl font-extrabold text-[#ffe17c] uppercase">
-              <CricketBallMark size={20} color="#ffe17c" />
+            <div className="inline-flex items-center gap-2 nb-heading text-xl font-extrabold text-[#93c5fd] uppercase">
+              <CricketBallMark size={20} color="#93c5fd" />
               <span>Krikbuzz Live</span>
             </div>
-            <p className="text-[#b7c6c2] font-medium leading-relaxed">
+            <p className="text-[#c7d9ff] font-medium leading-relaxed">
               Part of CricPulse — real-time cricket scoring, replay, and grounded
               AI commentary.
             </p>
           </div>
           <div className="space-y-1.5">
-            <h4 className="font-extrabold uppercase text-[#ffe17c] mb-2">
+            <h4 className="font-extrabold uppercase text-[#93c5fd] mb-2">
               Match Centre
             </h4>
             <button
               type="button"
               onClick={() => jumpToTab("feed")}
-              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+              className="block text-[#c7d9ff] hover:text-white cursor-pointer"
             >
               Ball-by-Ball Feed
             </button>
             <button
               type="button"
               onClick={() => jumpToTab("predict")}
-              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+              className="block text-[#c7d9ff] hover:text-white cursor-pointer"
             >
               Over Predictions
             </button>
             <button
               type="button"
               onClick={() => jumpToTab("board")}
-              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+              className="block text-[#c7d9ff] hover:text-white cursor-pointer"
             >
               Leaderboard
             </button>
           </div>
           <div className="space-y-1.5">
-            <h4 className="font-extrabold uppercase text-[#ffe17c] mb-2">
+            <h4 className="font-extrabold uppercase text-[#93c5fd] mb-2">
               Platform
             </h4>
-            <div className="text-[#b7c6c2]">WebSocket Replay</div>
-            <div className="text-[#b7c6c2]">Redis Pub/Sub (G1)</div>
-            <div className="text-[#b7c6c2]">Offline PWA Mode</div>
+            <div className="text-[#c7d9ff]">WebSocket Replay</div>
+            <div className="text-[#c7d9ff]">Redis Pub/Sub (G1)</div>
+            <div className="text-[#c7d9ff]">Offline PWA Mode</div>
           </div>
           <div className="space-y-2">
-            <h4 className="font-extrabold uppercase text-[#ffe17c]">Connect</h4>
+            <h4 className="font-extrabold uppercase text-[#93c5fd]">Connect</h4>
             <div className="flex gap-2">
               {[
                 { label: "Web", Icon: Globe },
@@ -2399,7 +2399,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 <span
                   key={label}
                   aria-label={label}
-                  className="w-10 h-10 bg-[#272727] border-2 border-[#b7c6c2] rounded-lg flex items-center justify-center text-white hover:bg-[#ffe17c] hover:text-black hover:border-black transition-colors cursor-default"
+                  className="w-10 h-10 bg-[#1e3a6e] border-2 border-[#c7d9ff] rounded-lg flex items-center justify-center text-white hover:bg-[#c7d9ff] hover:text-white hover:border-[#60a5fa] transition-colors cursor-default"
                 >
                   <Icon size={18} strokeWidth={2.2} aria-hidden="true" />
                 </span>
@@ -2415,21 +2415,21 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={authMode === "signup" ? "Sign up" : "Log in"}
-          className="fixed inset-0 bg-black/70 z-[600] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-[#0b1938]/70 z-[600] flex items-center justify-center p-4"
         >
           <form
             onSubmit={handleAuthSubmit}
-            className="nb-card-lg w-full max-w-sm bg-white rounded-2xl p-6 space-y-4 text-black"
+            className="nb-card-lg w-full max-w-sm bg-white rounded-2xl p-6 space-y-4 text-[#0b1938]"
           >
-            <div className="flex items-center justify-between border-b-2 border-black pb-2">
-              <h3 className="nb-heading text-2xl font-extrabold uppercase text-black">
+            <div className="flex items-center justify-between border-b-2 border-[#0b1938] pb-2">
+              <h3 className="nb-heading text-2xl font-extrabold uppercase text-[#0b1938]">
                 {authMode === "signup" ? "Create Fan Account" : "Log in"}
               </h3>
               <button
                 type="button"
                 onClick={() => setAuthMode(null)}
                 aria-label="Close auth dialog"
-                className="w-8 h-8 bg-[#ffe17c] border-2 border-black rounded-lg flex items-center justify-center text-black cursor-pointer"
+                className="w-8 h-8 bg-[#eaf1ff] border-2 border-[#0b1938] rounded-lg flex items-center justify-center text-[#0b1938] cursor-pointer"
               >
                 <X size={16} strokeWidth={2.8} aria-hidden="true" />
               </button>
@@ -2442,7 +2442,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 onChange={(e) => setAuthName(e.target.value)}
                 placeholder="Your name"
                 aria-label="Name"
-                className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+                className="w-full bg-white border-2 border-[#0b1938] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b1938] focus:outline-none focus:bg-[#eaf1ff]"
               />
             )}
             <input
@@ -2452,7 +2452,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               onChange={(e) => setAuthEmail(e.target.value)}
               placeholder="Email"
               aria-label="Email"
-              className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+              className="w-full bg-white border-2 border-[#0b1938] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b1938] focus:outline-none focus:bg-[#eaf1ff]"
             />
             <input
               type="password"
@@ -2462,12 +2462,12 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               onChange={(e) => setAuthPassword(e.target.value)}
               placeholder="Password (min 6 chars)"
               aria-label="Password"
-              className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+              className="w-full bg-white border-2 border-[#0b1938] rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#0b1938] focus:outline-none focus:bg-[#eaf1ff]"
             />
             {authError && (
               <p
                 role="alert"
-                className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
+                className="nb-card bg-[#0b1938] text-[#93c5fd] rounded-xl px-3 py-2 text-xs font-bold flex items-center gap-1.5"
               >
                 <AlertTriangle size={14} aria-hidden="true" />
                 <span>{authError}</span>
@@ -2476,7 +2476,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
             <button
               type="submit"
               disabled={authBusy}
-              className="nb-btn w-full py-3 bg-black text-white text-sm font-extrabold uppercase cursor-pointer disabled:opacity-50"
+              className="nb-btn w-full py-3 bg-[#0b1938] text-white text-sm font-extrabold uppercase cursor-pointer disabled:opacity-50"
             >
               {authBusy
                 ? "Please wait..."

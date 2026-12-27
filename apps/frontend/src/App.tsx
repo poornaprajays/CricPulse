@@ -114,7 +114,7 @@ export const canAccessScorer = ({
  * straight into the Neo-Brutalist live cricket match centre with zero double headers.
  */
 const App: React.FC = () => (
-  <div className="h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-[#ffe17c] text-black overflow-hidden">
+  <div className="h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-[#eaf1ff] text-[#0b1938] overflow-hidden">
     <KrikbuzzLive />
   </div>
 );

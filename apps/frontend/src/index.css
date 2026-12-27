@@ -1,8 +1,8 @@
 /* index.css */
 
 html, body, #root {
-    background-color: #ffe17c; /* Neo-Brutalist primary yellow */
-    color: #000000;
+    background-color: #eaf1ff; /* IPL Ice Stadium Blue */
+    color: #0b1938;
     margin: 0;
     padding: 0;
     height: 100dvh;
@@ -75,13 +75,13 @@ html, body, #root {
 }
 
 /* ============================================================
-   Neo-Brutalist Design System (Krikbuzz Live)
-   Palette: #ffe17c (Yellow), #171e19 (Charcoal), #b7c6c2 (Sage)
+   Neo-Brutalist IPL Broadcast Theme (Krikbuzz Live)
+   Palette: #eaf1ff (Ice Blue), #0b1938 (Royal Navy), #2563eb (Broadcast Blue), #f43f5e (Coral)
    ============================================================ */
 .nb-root {
   font-family: 'Satoshi', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: #ffe17c;
-  color: #000000;
+  background-color: #eaf1ff;
+  color: #0b1938;
 }
 
 .nb-heading {
@@ -91,73 +91,78 @@ html, body, #root {
 
 .nb-stroke-text {
   color: transparent;
-  -webkit-text-stroke: 2px #000000;
+  -webkit-text-stroke: 2px #0b1938;
 }
 
 .nb-dots {
-  background-color: #ffe17c;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.1) 1.5px, transparent 1.5px);
+  background-color: #eaf1ff;
+  background-image: radial-gradient(rgba(11, 25, 56, 0.12) 1.5px, transparent 1.5px);
   background-size: 32px 32px;
 }
 
 .nb-shadow-4 {
-  box-shadow: 4px 4px 0px 0px #000000;
+  box-shadow: 4px 4px 0px 0px #0b1938;
 }
 
 .nb-shadow-8 {
-  box-shadow: 8px 8px 0px 0px #000000;
+  box-shadow: 8px 8px 0px 0px #0b1938;
 }
 
 .nb-shadow-12 {
-  box-shadow: 12px 12px 0px 0px #000000;
+  box-shadow: 12px 12px 0px 0px #0b1938;
 }
 
 .nb-btn {
-  border: 2px solid #000000;
+  border: 2px solid #0b1938;
   border-radius: 12px;
-  box-shadow: 4px 4px 0px 0px #000000;
+  box-shadow: 4px 4px 0px 0px #0b1938;
   transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.15s ease;
 }
 
 .nb-btn:hover:not(:disabled) {
   transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px 0px #000000;
+  box-shadow: 0px 0px 0px 0px #0b1938;
 }
 
 .nb-btn:active:not(:disabled) {
   transform: translate(4px, 4px);
-  box-shadow: 0px 0px 0px 0px #000000;
+  box-shadow: 0px 0px 0px 0px #0b1938;
 }
 
 .nb-btn-lg {
-  border: 2px solid #000000;
+  border: 2px solid #0b1938;
   border-radius: 12px;
-  box-shadow: 8px 8px 0px 0px #000000;
+  box-shadow: 8px 8px 0px 0px #0b1938;
   transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), background-color 0.15s ease;
 }
 
 .nb-btn-lg:hover:not(:disabled) {
   transform: translate(4px, 4px);
-  box-shadow: 4px 4px 0px 0px #000000;
+  box-shadow: 4px 4px 0px 0px #0b1938;
 }
 
 .nb-btn-lg:active:not(:disabled) {
   transform: translate(6px, 6px);
-  box-shadow: 2px 2px 0px 0px #000000;
+  box-shadow: 2px 2px 0px 0px #0b1938;
 }
 
 .nb-card {
-  border: 2px solid #000000;
-  box-shadow: 4px 4px 0px 0px #000000;
+  border: 2px solid #0b1938;
+  box-shadow: 4px 4px 0px 0px #0b1938;
 }
 
 .nb-card-lg {
-  border: 2px solid #000000;
-  box-shadow: 8px 8px 0px 0px #000000;
+  border: 2px solid #0b1938;
+  box-shadow: 8px 8px 0px 0px #0b1938;
 }
 
 .nb-feature-card:hover .nb-icon-box {
-  background-color: #ffe17c;
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+.nb-feature-card:hover .nb-icon-box svg {
+  color: #ffffff;
 }
 
 @keyframes nbMarquee {
@@ -185,13 +190,13 @@ html, body, #root {
 }
 
 .nb-scrollbar::-webkit-scrollbar-track {
-  background: #ffe17c;
-  border-left: 2px solid #000000;
+  background: #eaf1ff;
+  border-left: 2px solid #0b1938;
 }
 
 .nb-scrollbar::-webkit-scrollbar-thumb {
-  background: #171e19;
-  border: 1px solid #000000;
+  background: #0b1938;
+  border: 1px solid #0b1938;
   border-radius: 0px;
 }
 
