@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import KrikbuzzLive from "../components/KrikbuzzLive";
 
@@ -141,11 +141,14 @@ describe("KrikbuzzLive component", () => {
     expect(screen.getByText("Highlight 1")).toBeInTheDocument();
     expect(screen.getByText("Highlight 3")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Leaderboard" }));
+    const tabsNav = within(
+      screen.getByRole("navigation", { name: "Match centre sections" }),
+    );
+    fireEvent.click(tabsNav.getByRole("button", { name: "Leaderboard" }));
     expect(await screen.findByText("Priya")).toBeInTheDocument();
     expect(screen.getByText("10 pts")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Ask Match" }));
+    fireEvent.click(tabsNav.getByRole("button", { name: "Ask Match" }));
     fireEvent.click(screen.getByRole("button", { name: "Who is the top scorer?" }));
     expect(
       await screen.findByText("Rohit Sharma is the top scorer with 6 runs."),

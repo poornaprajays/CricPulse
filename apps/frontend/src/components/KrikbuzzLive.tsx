@@ -154,8 +154,7 @@ function getDefaultEndpoints(): { apiBase: string; wsBase: string } {
   const configuredWs = getEnv("VITE_KRIKBUZZ_WS_URL");
   if (configuredApi) {
     const cleanApi = configuredApi.replace(/\/$/, "");
-    const derivedWs =
-      configuredWs || cleanApi.replace(/^http/i, "ws");
+    const derivedWs = configuredWs || cleanApi.replace(/^http/i, "ws");
     return { apiBase: cleanApi, wsBase: derivedWs.replace(/\/$/, "") };
   }
   const defaultHost =
@@ -167,30 +166,116 @@ function getDefaultEndpoints(): { apiBase: string; wsBase: string } {
   return { apiBase, wsBase };
 }
 
-function getBallBadge(ball: KrikbuzzBall): { label: string; className: string } {
+function getBallBadge(ball: KrikbuzzBall): {
+  label: string;
+  style: React.CSSProperties;
+} {
   if (ball.isWicket) {
-    return { label: "W", className: "bg-rose-600 text-white border-rose-400" };
+    return {
+      label: "W",
+      style: { backgroundColor: "#171e19", color: "#ffe17c" },
+    };
   }
   if (ball.extraType === "WIDE") {
-    return { label: "WD", className: "bg-amber-600/80 text-white border-amber-400" };
+    return {
+      label: "WD",
+      style: { backgroundColor: "#ffbc2e", color: "#000000" },
+    };
   }
   if (ball.extraType === "NO_BALL") {
-    return { label: "NB", className: "bg-orange-600/80 text-white border-orange-400" };
+    return {
+      label: "NB",
+      style: { backgroundColor: "#ffbc2e", color: "#000000" },
+    };
   }
   if (ball.runsBatter === 6) {
-    return { label: "6", className: "bg-purple-600 text-white border-purple-400" };
+    return {
+      label: "6",
+      style: { backgroundColor: "#ffe17c", color: "#000000" },
+    };
   }
   if (ball.runsBatter === 4) {
-    return { label: "4", className: "bg-emerald-600 text-white border-emerald-400" };
+    return {
+      label: "4",
+      style: { backgroundColor: "#b7c6c2", color: "#000000" },
+    };
   }
   if (ball.totalRunsOnBall === 0) {
-    return { label: "•", className: "bg-slate-800 text-slate-300 border-slate-600" };
+    return {
+      label: "•",
+      style: { backgroundColor: "#f4f4f5", color: "#000000" },
+    };
   }
   return {
     label: String(ball.totalRunsOnBall),
-    className: "bg-cyan-700/80 text-white border-cyan-500/60",
+    style: { backgroundColor: "#ffffff", color: "#000000" },
   };
 }
+
+const MARQUEE_ITEMS = [
+  "SUB-SECOND FAN-OUT",
+  "SEQUENCE REPLAY",
+  "OVER PREDICTIONS",
+  "AI COMMENTARY",
+  "MODERATED CHAT",
+  "GROUNDED Q&A",
+  "REDIS PUB/SUB",
+  "OFFLINE PWA",
+];
+
+const FEATURE_CARDS = [
+  {
+    icon: "⚡",
+    title: "Sub-Second Fan-Out",
+    body: "Per-match WebSocket rooms deliver every ball to 50+ fans in ~4ms with zero DB scans on broadcast.",
+  },
+  {
+    icon: "↺",
+    title: "Zero Missed Balls",
+    body: "Drop your signal in the metro? Reconnect with your last seq and replay every missed delivery in order.",
+  },
+  {
+    icon: "🎯",
+    title: "Pre-Over Predictions",
+    body: "Pick 0-5, 6-10, or 11+ before the over begins. Auto-locked at ball one and scored live at over end.",
+  },
+  {
+    icon: "💬",
+    title: "Moderated Fan Chat",
+    body: "Real-time chatter with a 5 messages / 10s sliding-window cap and HTTP 422 abuse blocking.",
+  },
+  {
+    icon: "🤖",
+    title: "Grounded Match AI",
+    body: "Answers strictly from stored deliveries. Unanswerable trivia is refused—never invented stats.",
+  },
+  {
+    icon: "🏆",
+    title: "Live Innings Recaps",
+    body: "Async 1-line ball commentary plus 3 grounded highlights the moment an innings wraps up.",
+  },
+];
+
+const TESTIMONIALS = [
+  {
+    quote:
+      "Even on spotty train wifi, it catches me up ball-by-ball in exact order without refreshing.",
+    name: "Aarav M.",
+    role: "Commuter Fan",
+  },
+  {
+    quote:
+      "The pre-over bucket predictions turn every quiet middle over into a nail-biter with friends.",
+    name: "Diya K.",
+    role: "League Regular",
+  },
+  {
+    quote:
+      "Ask Match gave me the exact top scorer and refused to guess the weather. Zero fluff, pure facts.",
+    name: "Rohan S.",
+    role: "Stats Nerd",
+  },
+];
 
 export interface KrikbuzzLiveProps {
   apiUrlOverride?: string;
@@ -223,6 +308,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   const [wsConnected, setWsConnected] = useState(false);
   const [lastSeq, setLastSeq] = useState(0);
   const lastSeqRef = useRef(0);
+  const workbenchRef = useRef<HTMLDivElement | null>(null);
 
   // Auth state
   const [token, setToken] = useState<string | null>(() =>
@@ -267,12 +353,24 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   const [alertsEnabled, setAlertsEnabled] = useState(false);
   const [alertBanner, setAlertBanner] = useState<string | null>(null);
 
+  const jumpToTab = (nextTab: PanelTab) => {
+    setTab(nextTab);
+    workbenchRef.current?.scrollIntoView?.({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
   // Persist offline snapshot whenever match/balls update
   useEffect(() => {
     if (!match) return;
     safeLocalStorageSet(
       SNAPSHOT_KEY,
-      JSON.stringify({ match, balls: balls.slice(-30), savedAt: new Date().toISOString() }),
+      JSON.stringify({
+        match,
+        balls: balls.slice(-30),
+        savedAt: new Date().toISOString(),
+      }),
     );
   }, [match, balls]);
 
@@ -301,7 +399,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       if (!prev) return prev;
       const legalBalls = incoming.legalBalls;
       const nextUnlockableOver = Math.floor(legalBalls / 6) + 1;
-      const startedOver = legalBalls === 0 ? 0 : Math.floor((legalBalls - 1) / 6) + 1;
+      const startedOver =
+        legalBalls === 0 ? 0 : Math.floor((legalBalls - 1) / 6) + 1;
       return {
         ...prev,
         runs: incoming.totalRuns,
@@ -327,9 +426,15 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
     try {
       const [mRes, bRes, lRes, cRes] = await Promise.all([
         fetch(`${apiBase}/api/matches/${encodeURIComponent(matchId)}`),
-        fetch(`${apiBase}/api/matches/${encodeURIComponent(matchId)}/balls?since=0`),
-        fetch(`${apiBase}/api/matches/${encodeURIComponent(matchId)}/leaderboard`),
-        fetch(`${apiBase}/api/matches/${encodeURIComponent(matchId)}/chat?limit=40`),
+        fetch(
+          `${apiBase}/api/matches/${encodeURIComponent(matchId)}/balls?since=0`,
+        ),
+        fetch(
+          `${apiBase}/api/matches/${encodeURIComponent(matchId)}/leaderboard`,
+        ),
+        fetch(
+          `${apiBase}/api/matches/${encodeURIComponent(matchId)}/chat?limit=40`,
+        ),
       ]);
       if (!mRes.ok) {
         throw new Error(`Match load failed (${mRes.status})`);
@@ -339,13 +444,19 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       setMatch(loadedMatch);
 
       const loadedSummaries: KrikbuzzInningsSummary[] = [];
-      if (loadedMatch.innings1?.summary) loadedSummaries.push(loadedMatch.innings1.summary);
-      if (loadedMatch.innings2?.summary) loadedSummaries.push(loadedMatch.innings2.summary);
+      if (loadedMatch.innings1?.summary) {
+        loadedSummaries.push(loadedMatch.innings1.summary);
+      }
+      if (loadedMatch.innings2?.summary) {
+        loadedSummaries.push(loadedMatch.innings2.summary);
+      }
       setSummaries(loadedSummaries);
 
       if (bRes.ok) {
         const bJson = await bRes.json();
-        const ballList: KrikbuzzBall[] = Array.isArray(bJson.balls) ? bJson.balls : [];
+        const ballList: KrikbuzzBall[] = Array.isArray(bJson.balls)
+          ? bJson.balls
+          : [];
         setBalls(ballList.slice(-80));
         const maxSeq = ballList.reduce((acc, b) => Math.max(acc, b.seq), 0);
         lastSeqRef.current = maxSeq;
@@ -353,7 +464,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       }
       if (lRes.ok) {
         const lJson = await lRes.json();
-        setLeaderboard(Array.isArray(lJson.leaderboard) ? lJson.leaderboard : []);
+        setLeaderboard(
+          Array.isArray(lJson.leaderboard) ? lJson.leaderboard : [],
+        );
       }
       if (cRes.ok) {
         const cJson = await cRes.json();
@@ -361,7 +474,6 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       }
       setIsOffline(false);
     } catch (err) {
-      // Bonus: fallback to cached offline scorecard snapshot if available.
       const cached = safeLocalStorageGet(SNAPSHOT_KEY);
       if (cached) {
         try {
@@ -392,7 +504,6 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
     fetchInitialData();
   }, [fetchInitialData]);
 
-  // Fetch user's predictions when signed in
   const fetchMyPredictions = useCallback(async () => {
     if (!token) {
       setMyPredictions([]);
@@ -405,7 +516,9 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
       );
       if (res.ok) {
         const json = await res.json();
-        setMyPredictions(Array.isArray(json.predictions) ? json.predictions : []);
+        setMyPredictions(
+          Array.isArray(json.predictions) ? json.predictions : [],
+        );
       }
     } catch {
       // keep existing predictions
@@ -452,10 +565,16 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               if (prev.some((m) => m.id === msg.id)) return prev;
               return [...prev, msg as FanChatMessage].slice(-80);
             });
-          } else if (msg.type === "leaderboard" && Array.isArray(msg.leaderboard)) {
+          } else if (
+            msg.type === "leaderboard" &&
+            Array.isArray(msg.leaderboard)
+          ) {
             setLeaderboard(msg.leaderboard);
             fetchMyPredictions();
-          } else if (msg.type === "innings_summary" && Array.isArray(msg.highlights)) {
+          } else if (
+            msg.type === "innings_summary" &&
+            Array.isArray(msg.highlights)
+          ) {
             setSummaries((prev) => {
               const filtered = prev.filter((s) => s.innings !== msg.innings);
               return [...filtered, msg as KrikbuzzInningsSummary].sort(
@@ -511,7 +630,8 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
     setAuthBusy(true);
     setAuthError(null);
     try {
-      const endpoint = authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
+      const endpoint =
+        authMode === "signup" ? "/api/auth/signup" : "/api/auth/login";
       const payload =
         authMode === "signup"
           ? { email: authEmail, password: authPassword, name: authName }
@@ -728,79 +848,130 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
   };
 
   const recentBalls = [...balls].reverse();
+  const stripBalls = balls.slice(-6);
   const nextOverPrediction = match
     ? myPredictions.find(
-        (p) => p.innings === match.currentInnings && p.over === match.nextUnlockableOver,
+        (p) =>
+          p.innings === match.currentInnings &&
+          p.over === match.nextUnlockableOver,
       )
     : undefined;
 
   return (
-    <div className="flex-1 min-h-0 overflow-y-auto bg-slate-950 text-slate-100 p-3 sm:p-4">
-      <div className="max-w-4xl mx-auto space-y-3 pb-10">
-        {/* Top bar: status + auth + wicket alerts */}
-        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/80 border border-white/10 rounded-2xl px-3 py-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span
-              className={`w-2.5 h-2.5 rounded-full shrink-0 ${
-                wsConnected ? "bg-emerald-400 animate-pulse" : "bg-amber-400"
-              }`}
+    <div className="nb-root nb-scrollbar flex-1 min-h-0 overflow-y-auto w-full">
+      {/* Sub-Navigation Bar (Fixed/Sticky inside scroll area) */}
+      <header className="sticky top-0 z-40 h-20 bg-[#ffe17c] border-b-2 border-black">
+        <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+          {/* Left: 10x10 black square bolt logo + brand */}
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              className="w-10 h-10 bg-black border-2 border-black rounded-lg flex items-center justify-center shrink-0"
               aria-hidden="true"
-            />
-            <span className="text-xs font-black uppercase tracking-wider truncate">
-              Krikbuzz Live
-            </span>
-            <span className="text-[10px] font-mono text-slate-400">
-              seq #{lastSeq}
-            </span>
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="#ffe17c"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <div className="nb-heading text-lg sm:text-xl font-extrabold uppercase text-black leading-none truncate">
+                Krikbuzz Live
+              </div>
+              <div className="flex items-center gap-1.5 mt-0.5 text-[11px] font-bold text-black">
+                <span
+                  className={`inline-block w-2 h-2 rounded-full border border-black ${
+                    wsConnected ? "bg-[#171e19]" : "bg-white"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{wsConnected ? "LIVE STREAM" : "RECONNECTING"}</span>
+                <span className="font-mono opacity-80">· seq #{lastSeq}</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
+          {/* Center: Bold Satoshi desktop links */}
+          <nav
+            aria-label="Quick section jump"
+            className="hidden md:flex items-center gap-5 text-sm font-bold text-black"
+          >
+            {(
+              [
+                ["feed", "Feed"],
+                ["predict", "Predict"],
+                ["board", "Leaderboard"],
+                ["chat", "Chat"],
+                ["ask", "Ask AI"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => jumpToTab(id)}
+                className={`py-1 transition-all cursor-pointer border-b-2 ${
+                  tab === id
+                    ? "border-black font-black"
+                    : "border-transparent hover:border-black"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+
+          {/* Right: Action controls */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleToggleWicketAlerts}
               aria-pressed={alertsEnabled}
               aria-label="Toggle wicket push notifications"
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors ${
+              className={`nb-btn px-2.5 sm:px-3 py-1.5 text-[11px] font-bold cursor-pointer whitespace-nowrap ${
                 alertsEnabled
-                  ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
-                  : "bg-slate-800 text-slate-300 border-white/10 hover:bg-slate-700"
+                  ? "bg-[#171e19] text-[#ffe17c]"
+                  : "bg-white text-black"
               }`}
             >
-              {alertsEnabled ? "🔔 Alerts ON" : "🔕 Wicket Alerts"}
+              {alertsEnabled ? "🔔 ON" : "🔕 Alerts"}
             </button>
 
             {user?.role === "admin" && (
               <button
                 type="button"
                 onClick={handleSimulateBall}
-                className="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase bg-indigo-600 hover:bg-indigo-500 text-white"
+                className="nb-btn px-2.5 sm:px-3 py-1.5 bg-[#b7c6c2] text-black text-[11px] font-extrabold uppercase cursor-pointer whitespace-nowrap"
               >
                 + Sim Ball
               </button>
             )}
 
             {user ? (
-              <div className="flex items-center gap-1.5">
-                <span className="text-[10px] font-bold text-slate-300">
-                  {user.name} ({user.role})
+              <div className="flex items-center gap-2">
+                <span className="hidden sm:inline-block px-2.5 py-1 bg-white border-2 border-black rounded-lg text-[11px] font-bold text-black">
+                  {user.name} · {user.role}
                 </span>
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-300"
+                  className="nb-btn px-3 py-1.5 bg-black text-white text-[11px] font-bold cursor-pointer whitespace-nowrap"
                 >
                   Log out
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthError(null);
                     setAuthMode("login");
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-white"
+                  className="hidden sm:inline-flex nb-btn px-3 py-1.5 bg-white text-black text-xs font-bold cursor-pointer"
                 >
                   Log in
                 </button>
@@ -810,7 +981,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                     setAuthError(null);
                     setAuthMode("signup");
                   }}
-                  className="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-emerald-600 hover:bg-emerald-500 text-white"
+                  className="nb-btn px-3 sm:px-4 py-1.5 bg-black text-white text-xs font-bold cursor-pointer whitespace-nowrap"
                 >
                   Sign up
                 </button>
@@ -818,116 +989,269 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
             )}
           </div>
         </div>
+      </header>
 
-        {/* Offline / Wicket Alert banners */}
-        {isOffline && (
-          <div
-            role="status"
-            className="bg-amber-950/60 border border-amber-500/40 text-amber-200 text-xs font-semibold rounded-xl px-3 py-2"
-          >
-            Offline mode — showing last cached scorecard snapshot.
-          </div>
-        )}
-        {alertBanner && (
-          <div
-            role="alert"
-            className="bg-rose-950/80 border border-rose-500/50 text-rose-100 text-xs font-bold rounded-xl px-3 py-2"
-          >
-            {alertBanner}
-          </div>
-        )}
+      {/* Banners: Offline & Wicket Alerts */}
+      {(isOffline || alertBanner) && (
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4 space-y-2">
+          {isOffline && (
+            <div
+              role="status"
+              className="nb-card bg-white text-black rounded-xl px-4 py-2.5 text-xs font-bold flex items-center gap-2"
+            >
+              <span className="px-2 py-0.5 bg-[#ffe17c] border-2 border-black rounded-lg text-[10px] uppercase font-black">
+                Offline
+              </span>
+              <span>
+                Offline mode — showing last cached scorecard snapshot.
+              </span>
+            </div>
+          )}
+          {alertBanner && (
+            <div
+              role="alert"
+              className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-4 py-2.5 text-xs font-extrabold flex items-center gap-2"
+            >
+              <span>🚨</span>
+              <span>{alertBanner}</span>
+            </div>
+          )}
+        </div>
+      )}
 
-        {/* Loading / Error states */}
-        {loading && (
-          <div
-            role="status"
-            className="bg-slate-900 border border-white/10 rounded-2xl p-6 text-center text-sm text-slate-400 animate-pulse"
-          >
-            Loading live match centre...
-          </div>
-        )}
+      {/* Hero Section with Radial Dot Pattern + Browser Mockup Live Scoreboard */}
+      <section className="nb-dots border-b-2 border-black py-8 sm:py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* Left Column */}
+          <div className="lg:col-span-6 space-y-5">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1.5 bg-white border-2 border-black rounded-full text-xs font-bold text-black nb-shadow-4">
+              <span className="w-2 h-2 rounded-full bg-[#171e19]" />
+              <span>NEW: LIVE BALL REPLAY + GROUNDED AI</span>
+            </span>
 
-        {!loading && loadError && (
-          <div
-            role="alert"
-            className="bg-rose-950/40 border border-rose-500/40 rounded-2xl p-4 text-center space-y-2"
-          >
-            <p className="text-sm font-semibold text-rose-200">{loadError}</p>
-            <p className="text-xs text-slate-400">
-              Start the backend with <code>npm --prefix apps/krikbuzz-server start</code>.
+            <h1 className="nb-heading text-5xl sm:text-6xl xl:text-7xl font-extrabold text-black leading-[0.95] uppercase">
+              Every Ball.
+              <br />
+              <span className="nb-stroke-text">Instant</span> Live.
+            </h1>
+
+            <p className="text-sm sm:text-base font-medium text-black max-w-lg leading-relaxed">
+              Built for millions of fans on mobile. Sub-second WebSocket fan-out,
+              gap-free reconnect replay, pre-over run predictions, moderated fan
+              chat, and strictly grounded AI commentary.
             </p>
-            <button
-              type="button"
-              onClick={fetchInitialData}
-              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white"
-            >
-              Retry
-            </button>
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <button
+                type="button"
+                onClick={() => jumpToTab("feed")}
+                className="nb-btn-lg bg-black text-white px-7 py-3.5 text-sm font-bold cursor-pointer"
+              >
+                Open Live Feed →
+              </button>
+              <button
+                type="button"
+                onClick={() => jumpToTab("predict")}
+                className="nb-btn bg-white text-black px-6 py-3.5 text-sm font-bold cursor-pointer"
+              >
+                Predict Next Over
+              </button>
+            </div>
           </div>
-        )}
 
-        {/* Scoreboard */}
-        {!loading && match && (
-          <>
-            <section
-              aria-label="Live scoreboard"
-              aria-live="polite"
-              className="bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-white/10 rounded-2xl p-4 shadow-xl"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-cyan-400">
-                    {match.status} · Innings {match.currentInnings}
-                  </p>
-                  <h2 className="text-lg sm:text-xl font-black text-white leading-tight">
-                    {match.battingTeam}
-                  </h2>
-                  <p className="text-xs text-slate-400">vs {match.bowlingTeam}</p>
+          {/* Right Column: Browser Mockup Dashboard (Live Scoreboard) */}
+          <div className="lg:col-span-6">
+            <div className="bg-white border-2 border-black rounded-2xl nb-shadow-12 overflow-hidden">
+              {/* Browser Chrome Header */}
+              <div className="bg-black px-4 py-2.5 flex items-center justify-between gap-2 border-b-2 border-black">
+                <div className="flex items-center gap-1.5" aria-hidden="true">
+                  <span
+                    className="w-3 h-3 rounded-full inline-block"
+                    style={{ backgroundColor: "#ff5f57" }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full inline-block"
+                    style={{ backgroundColor: "#febc2e" }}
+                  />
+                  <span
+                    className="w-3 h-3 rounded-full inline-block"
+                    style={{ backgroundColor: "#28c840" }}
+                  />
                 </div>
-                <div className="text-right tabular-nums">
-                  <div className="text-3xl sm:text-4xl font-black text-white leading-none">
-                    {match.runs}/{match.wickets}
+                <span className="text-[11px] font-mono text-[#b7c6c2] truncate">
+                  krikbuzz.live/ws?matchId={matchId}&amp;since={lastSeq}
+                </span>
+                <span className="px-2 py-0.5 bg-[#ffe17c] text-black text-[10px] font-extrabold rounded border border-black uppercase shrink-0">
+                  {wsConnected ? "LIVE" : "SYNC"}
+                </span>
+              </div>
+
+              {/* Dashboard Body */}
+              <div className="p-4 sm:p-5 space-y-4">
+                {loading && (
+                  <div
+                    role="status"
+                    className="bg-[#f4f4f5] border-2 border-black rounded-xl p-8 text-center text-sm font-bold text-black animate-pulse"
+                  >
+                    Loading live match centre...
                   </div>
-                  <div className="text-xs font-bold text-slate-300 mt-1">
-                    {match.overs} ov · RR {match.runRate.toFixed(2)}
+                )}
+
+                {!loading && loadError && (
+                  <div
+                    role="alert"
+                    className="bg-[#f4f4f5] border-2 border-black rounded-xl p-5 text-center space-y-3"
+                  >
+                    <p className="text-sm font-extrabold text-black">
+                      {loadError}
+                    </p>
+                    <p className="text-xs font-medium text-[#272727]">
+                      Start backend:{" "}
+                      <code className="bg-white border border-black px-1.5 py-0.5 rounded">
+                        npm --prefix apps/krikbuzz-server start
+                      </code>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={fetchInitialData}
+                      className="nb-btn px-4 py-2 bg-black text-white text-xs font-bold cursor-pointer"
+                    >
+                      Retry Connection
+                    </button>
                   </div>
-                  {match.target && (
-                    <div className="text-[11px] font-bold text-amber-300 mt-0.5">
-                      Target {match.target}
+                )}
+
+                {!loading && match && (
+                  <section aria-label="Live scoreboard" aria-live="polite" className="space-y-3">
+                    {/* Primary Charcoal Score Panel */}
+                    <div className="bg-[#171e19] text-white border-2 border-black rounded-xl p-4 flex items-center justify-between gap-4">
+                      <div className="min-w-0">
+                        <div className="inline-block px-2 py-0.5 bg-[#ffe17c] text-black text-[10px] font-extrabold rounded uppercase mb-1.5">
+                          {match.status} · INNINGS {match.currentInnings}
+                        </div>
+                        <h2 className="nb-heading text-xl sm:text-2xl font-extrabold uppercase leading-tight truncate">
+                          {match.battingTeam}
+                        </h2>
+                        <p className="text-xs text-[#b7c6c2] font-medium mt-0.5 truncate">
+                          vs {match.bowlingTeam}
+                        </p>
+                      </div>
+                      <div className="text-right tabular-nums shrink-0">
+                        <div className="nb-heading text-4xl sm:text-5xl font-extrabold text-[#ffe17c] leading-none">
+                          {match.runs}/{match.wickets}
+                        </div>
+                        <div className="text-xs font-bold text-white mt-1.5">
+                          {match.overs} ov · RR {match.runRate.toFixed(2)}
+                        </div>
+                        {match.target && (
+                          <div className="text-[11px] font-extrabold text-[#b7c6c2] mt-0.5">
+                            Target {match.target}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  )}
-                </div>
-              </div>
 
-              <div className="mt-3 pt-3 border-t border-white/10 flex flex-wrap justify-between gap-2 text-xs text-slate-300">
-                <span>
-                  Batters:{" "}
-                  <strong className="text-white">
-                    {match.striker || "—"}*
-                  </strong>
-                  {match.nonStriker ? `, ${match.nonStriker}` : ""}
-                </span>
-                <span>
-                  Bowler:{" "}
-                  <strong className="text-white">{match.bowler || "—"}</strong>
-                </span>
-              </div>
-            </section>
+                    {/* Sage Crease Matchup Panels */}
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="bg-[#b7c6c2] border-2 border-black rounded-xl p-3">
+                        <div className="text-[10px] font-extrabold uppercase text-[#171e19]">
+                          At the Crease
+                        </div>
+                        <div className="text-sm font-black text-black truncate mt-0.5">
+                          {match.striker || "—"}*
+                        </div>
+                        <div className="text-xs font-bold text-[#171e19] truncate">
+                          {match.nonStriker || "—"}
+                        </div>
+                      </div>
+                      <div className="bg-[#b7c6c2] border-2 border-black rounded-xl p-3">
+                        <div className="text-[10px] font-extrabold uppercase text-[#171e19]">
+                          Bowling Attack
+                        </div>
+                        <div className="text-sm font-black text-black truncate mt-0.5">
+                          {match.bowler || "—"}
+                        </div>
+                        <div className="text-xs font-bold text-[#171e19]">
+                          Over #{match.nextUnlockableOver} open next
+                        </div>
+                      </div>
+                    </div>
 
-            {/* G2: Innings AI Summaries (3 highlights each) */}
+                    {/* Recent Deliveries Strip */}
+                    <div className="bg-white border-2 border-black rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-extrabold uppercase text-black shrink-0">
+                        Recent Balls
+                      </span>
+                      <div className="flex items-center gap-1.5 overflow-x-auto">
+                        {stripBalls.length === 0 ? (
+                          <span className="text-xs font-medium text-[#272727]">
+                            Awaiting first ball...
+                          </span>
+                        ) : (
+                          stripBalls.map((b) => {
+                            const badge = getBallBadge(b);
+                            return (
+                              <span
+                                key={b.seq}
+                                title={`seq #${b.seq}`}
+                                style={badge.style}
+                                className="w-7 h-7 rounded-full border-2 border-black flex items-center justify-center text-[11px] font-black shrink-0"
+                              >
+                                {badge.label}
+                              </span>
+                            );
+                          })
+                        )}
+                      </div>
+                    </div>
+                  </section>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Infinite Charcoal Social Proof / Capabilities Marquee */}
+      <div className="bg-[#171e19] border-b-2 border-black py-3.5 overflow-hidden select-none">
+        <div className="nb-marquee-track">
+          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className="nb-heading text-lg sm:text-xl font-extrabold uppercase text-[#b7c6c2] opacity-50 mx-8 whitespace-nowrap"
+            >
+              {item} <span className="text-[#ffe17c] ml-6">●</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Main Live Match Workbench */}
+      {!loading && match && (
+        <section
+          ref={workbenchRef}
+          aria-label="Interactive match centre"
+          className="bg-white border-b-2 border-black py-8 sm:py-10 px-4 sm:px-6"
+        >
+          <div className="max-w-6xl mx-auto space-y-5">
+            {/* G2: Innings AI Highlights Cards */}
             {summaries.length > 0 && (
-              <div className="space-y-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {summaries.map((sum) => (
                   <section
                     key={sum.innings}
                     aria-label={`Innings ${sum.innings} AI summary`}
-                    className="bg-indigo-950/30 border border-indigo-500/30 rounded-2xl p-3"
+                    className={`nb-card-lg rounded-2xl p-4 sm:p-5 ${
+                      sum.innings === 1 ? "bg-[#ffe17c]" : "bg-[#b7c6c2]"
+                    }`}
                   >
-                    <h3 className="text-xs font-black uppercase tracking-wider text-indigo-300 mb-1.5">
-                      Innings {sum.innings} AI Highlights · {sum.team} ({sum.totalRuns}/
-                      {sum.totalWickets}, {sum.overs})
+                    <div className="inline-block px-2.5 py-0.5 bg-white border-2 border-black rounded-full text-[10px] font-extrabold uppercase mb-2">
+                      AI Innings {sum.innings} Summary
+                    </div>
+                    <h3 className="nb-heading text-xl font-extrabold text-black mb-2">
+                      {sum.team} · {sum.totalRuns}/{sum.totalWickets} ({sum.overs})
                     </h3>
-                    <ul className="space-y-1 text-xs text-slate-200 list-disc pl-4">
+                    <ul className="space-y-1.5 text-xs sm:text-sm font-bold text-black list-disc pl-5">
                       {sum.highlights.map((h, i) => (
                         <li key={i}>{h}</li>
                       ))}
@@ -937,366 +1261,805 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               </div>
             )}
 
-            {/* Navigation tabs */}
-            <nav
-              aria-label="Match centre sections"
-              className="flex gap-1 bg-slate-900 border border-white/10 rounded-xl p-1 overflow-x-auto"
-            >
-              {(
-                [
-                  ["feed", "Ball Feed"],
-                  ["predict", "Predictions"],
-                  ["board", "Leaderboard"],
-                  ["chat", "Fan Chat"],
-                  ["ask", "Ask Match"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setTab(id)}
-                  aria-current={tab === id ? "page" : undefined}
-                  className={`flex-1 min-w-[78px] px-2 py-2 rounded-lg text-xs font-black whitespace-nowrap transition-colors ${
-                    tab === id
-                      ? "bg-indigo-600 text-white"
-                      : "text-slate-400 hover:text-white hover:bg-white/5"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </nav>
-
-            {/* Tab: Ball-by-Ball Feed */}
-            {tab === "feed" && (
-              <section
-                aria-label="Ball by ball feed"
-                className="bg-slate-900 border border-white/10 rounded-2xl p-3 space-y-2"
+            {/* Workbench Header + Primary Section Tabs */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="nb-heading text-2xl sm:text-3xl font-extrabold uppercase text-black">
+                  Live Match Workbench
+                </h2>
+                <p className="text-xs sm:text-sm font-medium text-[#272727]">
+                  Switch tabs to follow commentary, predict overs, chat with fans, or ask the match AI.
+                </p>
+              </div>
+              <nav
+                aria-label="Match centre sections"
+                className="flex flex-wrap gap-2"
               >
-                {recentBalls.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-6">
-                    Waiting for the first delivery...
-                  </p>
-                ) : (
-                  recentBalls.map((ball) => {
-                    const badge = getBallBadge(ball);
-                    return (
-                      <article
-                        key={ball.seq}
-                        className="flex items-start gap-2.5 border-b border-white/5 pb-2 last:border-b-0 last:pb-0"
+                {(
+                  [
+                    ["feed", "Ball Feed"],
+                    ["predict", "Predictions"],
+                    ["board", "Leaderboard"],
+                    ["chat", "Fan Chat"],
+                    ["ask", "Ask Match"],
+                  ] as const
+                ).map(([id, label]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setTab(id)}
+                    aria-current={tab === id ? "page" : undefined}
+                    className={`nb-btn px-3.5 py-2 text-xs font-extrabold whitespace-nowrap cursor-pointer ${
+                      tab === id
+                        ? "bg-black text-[#ffe17c]"
+                        : "bg-white text-black hover:bg-[#ffe17c]"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            {/* 2-Column Live App Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Main Active Panel */}
+              <div className="lg:col-span-8">
+                {/* Tab: Ball-by-Ball Feed */}
+                {tab === "feed" && (
+                  <section
+                    aria-label="Ball by ball feed"
+                    className="nb-card-lg bg-white rounded-2xl p-4 sm:p-5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                      <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        Ball-by-Ball Feed
+                      </h3>
+                      <span className="px-2.5 py-0.5 bg-[#ffe17c] border-2 border-black rounded-lg text-[11px] font-extrabold text-black">
+                        {balls.length} Balls Synced
+                      </span>
+                    </div>
+
+                    {recentBalls.length === 0 ? (
+                      <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-10 text-center text-sm font-bold text-black">
+                        Waiting for the first delivery...
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5 max-h-[460px] overflow-y-auto pr-1">
+                        {recentBalls.map((ball) => {
+                          const badge = getBallBadge(ball);
+                          return (
+                            <article
+                              key={ball.seq}
+                              className="flex items-start gap-3 bg-white border-2 border-black rounded-xl p-3"
+                            >
+                              <div
+                                style={badge.style}
+                                className="w-10 h-10 rounded-full border-2 border-black flex items-center justify-center text-sm font-black shrink-0"
+                              >
+                                {badge.label}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#272727]">
+                                  <span className="font-mono">
+                                    Ov {ball.over - 1}.{ball.ballInOver} · seq #{ball.seq}
+                                  </span>
+                                  <span className="px-2 py-0.5 bg-[#171e19] text-[#ffe17c] rounded font-extrabold tabular-nums">
+                                    {ball.totalRuns}/{ball.totalWickets}
+                                  </span>
+                                </div>
+                                <p className="text-sm font-bold text-black mt-1 leading-snug">
+                                  {ball.commentary ||
+                                    `${ball.bowler} to ${ball.batter} — ${
+                                      ball.isWicket
+                                        ? `WICKET (${ball.wicketType || "OUT"})`
+                                        : ball.extraType
+                                          ? `${ball.extraType} (+${ball.runsExtra})`
+                                          : `${ball.runsBatter} run${ball.runsBatter === 1 ? "" : "s"}`
+                                    }`}
+                                </p>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* Tab: Over Predictions */}
+                {tab === "predict" && (
+                  <section
+                    aria-label="Over run predictions"
+                    className="nb-card-lg bg-[#ffe17c] rounded-2xl p-5 space-y-4"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
+                      <div>
+                        <span className="inline-block px-2 py-0.5 bg-white border-2 border-black rounded-lg text-[10px] font-extrabold uppercase mb-1">
+                          Locked on Ball 1
+                        </span>
+                        <h3 className="nb-heading text-2xl font-extrabold uppercase text-black">
+                          Predict Innings {match.currentInnings}, Over{" "}
+                          {match.nextUnlockableOver}
+                        </h3>
+                      </div>
+                      <div className="px-3 py-1.5 bg-[#171e19] text-[#ffe17c] border-2 border-black rounded-xl text-xs font-extrabold">
+                        Exact +10 · Adjacent +3
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {(["0-5", "6-10", "11+"] as const).map((bucket) => {
+                        const selected = nextOverPrediction?.bucket === bucket;
+                        return (
+                          <button
+                            key={bucket}
+                            type="button"
+                            disabled={predBusy || Boolean(nextOverPrediction)}
+                            onClick={() => handlePredict(bucket)}
+                            className={`nb-btn py-4 text-base font-extrabold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                              selected
+                                ? "bg-[#171e19] text-[#ffe17c]"
+                                : "bg-white text-black hover:bg-[#b7c6c2]"
+                            }`}
+                          >
+                            {bucket} runs
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {predFeedback && (
+                      <p
+                        role="status"
+                        className="nb-card bg-white text-black rounded-xl px-3 py-2 text-xs font-extrabold"
                       >
-                        <div
-                          className={`w-8 h-8 rounded-full border flex items-center justify-center text-xs font-black shrink-0 ${badge.className}`}
-                        >
-                          {badge.label}
+                        ✅ {predFeedback}
+                      </p>
+                    )}
+                    {predError && (
+                      <p
+                        role="alert"
+                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-extrabold"
+                      >
+                        ⚠️ {predError}
+                      </p>
+                    )}
+
+                    {myPredictions.length > 0 && (
+                      <div className="pt-2 space-y-2">
+                        <h4 className="text-xs font-extrabold uppercase text-black">
+                          Your Prediction Ledger
+                        </h4>
+                        <div className="space-y-1.5">
+                          {myPredictions.slice(0, 6).map((p) => (
+                            <div
+                              key={p.id}
+                              className="flex justify-between items-center bg-white border-2 border-black rounded-xl px-3 py-2 text-xs font-bold text-black"
+                            >
+                              <span>
+                                Inn {p.innings} · Over {p.over}:{" "}
+                                <strong className="font-black">
+                                  {p.bucket}
+                                </strong>
+                              </span>
+                              <span className="px-2 py-0.5 rounded bg-[#b7c6c2] border border-black font-extrabold">
+                                {p.scored
+                                  ? `${p.actualRuns} runs · +${p.points} pts`
+                                  : "Pending"}
+                              </span>
+                            </div>
+                          ))}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400">
-                            <span className="font-mono">
-                              Ov {ball.over - 1}.{ball.ballInOver} · seq #{ball.seq}
+                      </div>
+                    )}
+                  </section>
+                )}
+
+                {/* Tab: Leaderboard */}
+                {tab === "board" && (
+                  <section
+                    aria-label="Prediction leaderboard"
+                    className="nb-card-lg bg-white rounded-2xl p-5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                      <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        Live Leaderboard
+                      </h3>
+                      <span className="px-2.5 py-0.5 bg-[#b7c6c2] border-2 border-black rounded-lg text-[11px] font-extrabold text-black">
+                        {leaderboard.length} Fans
+                      </span>
+                    </div>
+
+                    {leaderboard.length === 0 ? (
+                      <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-8 text-center text-sm font-bold text-black">
+                        No predictions scored yet. Place the first prediction!
+                      </div>
+                    ) : (
+                      <ol className="space-y-2.5">
+                        {leaderboard.map((row) => (
+                          <li
+                            key={row.userId}
+                            className={`flex items-center justify-between border-2 border-black rounded-xl px-4 py-3 ${
+                              row.rank === 1
+                                ? "bg-[#ffe17c] nb-shadow-4"
+                                : row.rank === 2
+                                  ? "bg-[#b7c6c2]"
+                                  : "bg-white"
+                            }`}
+                          >
+                            <div className="flex items-center gap-3 min-w-0">
+                              <span className="w-8 h-8 bg-black text-[#ffe17c] rounded-lg flex items-center justify-center text-xs font-extrabold shrink-0">
+                                #{row.rank}
+                              </span>
+                              <span className="text-sm font-extrabold text-black truncate">
+                                {row.name}
+                              </span>
+                            </div>
+                            <div className="text-right tabular-nums shrink-0">
+                              <span className="text-sm font-black text-black">
+                                {row.points} pts
+                              </span>
+                              <span className="block text-[10px] font-bold text-[#171e19]">
+                                {row.exactHits} exact · {row.adjacentHits} close
+                              </span>
+                            </div>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </section>
+                )}
+
+                {/* Tab: Fan Chat */}
+                {tab === "chat" && (
+                  <section
+                    aria-label="Live fan chat"
+                    className="nb-card-lg bg-white rounded-2xl p-4 sm:p-5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                      <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        Moderated Fan Chat
+                      </h3>
+                      <span className="px-2 py-0.5 bg-[#ffe17c] border-2 border-black rounded-lg text-[10px] font-extrabold text-black">
+                        5 msgs / 10s
+                      </span>
+                    </div>
+
+                    <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+                      {chatMessages.length === 0 ? (
+                        <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-xl p-8 text-center text-xs font-bold text-black">
+                          No messages yet. Cheer for your team!
+                        </div>
+                      ) : (
+                        chatMessages.map((msg) => (
+                          <div
+                            key={msg.id}
+                            className="bg-[#b7c6c2] border-2 border-black rounded-xl px-3.5 py-2 text-xs sm:text-sm"
+                          >
+                            <span className="font-black text-black">
+                              {msg.userName}:{" "}
                             </span>
-                            <span className="tabular-nums font-bold text-slate-200">
-                              {ball.totalRuns}/{ball.totalWickets}
+                            <span className="font-medium text-black">
+                              {msg.text}
                             </span>
                           </div>
-                          <p className="text-xs text-slate-100 mt-0.5 leading-snug">
-                            {ball.commentary ||
-                              `${ball.bowler} to ${ball.batter} — ${
-                                ball.isWicket
-                                  ? `WICKET (${ball.wicketType || "OUT"})`
-                                  : ball.extraType
-                                    ? `${ball.extraType} (+${ball.runsExtra})`
-                                    : `${ball.runsBatter} run${ball.runsBatter === 1 ? "" : "s"}`
-                              }`}
-                          </p>
-                        </div>
-                      </article>
-                    );
-                  })
+                        ))
+                      )}
+                    </div>
+
+                    {chatError && (
+                      <p
+                        role="alert"
+                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold"
+                      >
+                        {chatError}
+                      </p>
+                    )}
+
+                    <form onSubmit={handleSendChat} className="flex gap-2">
+                      <input
+                        type="text"
+                        value={chatInput}
+                        onChange={(e) => setChatInput(e.target.value)}
+                        placeholder={
+                          user
+                            ? "Cheer cleanly (AI-moderated)..."
+                            : "Log in to chat..."
+                        }
+                        aria-label="Fan chat message"
+                        className="flex-1 bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+                      />
+                      <button
+                        type="submit"
+                        disabled={chatBusy}
+                        className="nb-btn px-5 py-2.5 bg-black text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
+                      >
+                        Send
+                      </button>
+                    </form>
+                  </section>
                 )}
-              </section>
-            )}
 
-            {/* Tab: Over Predictions */}
-            {tab === "predict" && (
-              <section
-                aria-label="Over run predictions"
-                className="bg-slate-900 border border-white/10 rounded-2xl p-4 space-y-3"
-              >
-                <div>
-                  <h3 className="text-sm font-black text-white">
-                    Predict Innings {match.currentInnings}, Over{" "}
-                    {match.nextUnlockableOver}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    Locks the moment the over begins. Exact bucket ={" "}
-                    <strong className="text-emerald-400">10 pts</strong>, adjacent
-                    = <strong className="text-amber-300">3 pts</strong>.
+                {/* Tab: Ask the Match + Voice (Bonus) */}
+                {tab === "ask" && (
+                  <section
+                    aria-label="Ask the match AI"
+                    className="nb-card-lg bg-[#b7c6c2] rounded-2xl p-5 space-y-4"
+                  >
+                    <div className="flex items-center justify-between border-b-2 border-black pb-2.5">
+                      <h3 className="nb-heading text-xl font-extrabold uppercase text-black">
+                        Ask The Match AI
+                      </h3>
+                      <span className="px-2 py-0.5 bg-white border-2 border-black rounded-lg text-[10px] font-extrabold text-black">
+                        DB-Grounded Only
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        "Who is the top scorer?",
+                        "Who is the top bowler?",
+                        "What is the current run rate?",
+                        "How many sixes and fours?",
+                      ].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => {
+                            setAskInput(preset);
+                            submitAskQuestion(preset);
+                          }}
+                          className="nb-btn px-3 py-1.5 bg-white hover:bg-[#ffe17c] text-black text-xs font-bold cursor-pointer"
+                        >
+                          {preset}
+                        </button>
+                      ))}
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        submitAskQuestion(askInput);
+                      }}
+                      className="flex gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={askInput}
+                        onChange={(e) => setAskInput(e.target.value)}
+                        placeholder="Ask strictly from stored match data..."
+                        aria-label="Ask a question about this match"
+                        className="flex-1 bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
+                      />
+                      {speechSupported && (
+                        <button
+                          type="button"
+                          onClick={handleToggleVoice}
+                          aria-label={
+                            listening ? "Stop voice input" : "Ask with voice"
+                          }
+                          aria-pressed={listening}
+                          className={`nb-btn px-3.5 py-2.5 text-sm font-bold cursor-pointer ${
+                            listening
+                              ? "bg-[#ffe17c] text-black"
+                              : "bg-white text-black"
+                          }`}
+                        >
+                          {listening ? "⏹" : "🎤"}
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={askBusy}
+                        className="nb-btn px-5 py-2.5 bg-black text-white text-xs font-extrabold uppercase cursor-pointer disabled:opacity-50"
+                      >
+                        Ask
+                      </button>
+                    </form>
+
+                    {askBusy && (
+                      <p
+                        role="status"
+                        className="text-xs font-bold text-black animate-pulse"
+                      >
+                        Checking stored match data...
+                      </p>
+                    )}
+                    {askError && (
+                      <p
+                        role="alert"
+                        className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold"
+                      >
+                        {askError}
+                      </p>
+                    )}
+                    {askAnswer && (
+                      <div
+                        role="status"
+                        className="nb-card bg-[#171e19] text-white rounded-xl p-4 text-sm font-bold leading-relaxed"
+                      >
+                        <div className="text-[10px] font-extrabold uppercase text-[#ffe17c] mb-1">
+                          Verified Answer
+                        </div>
+                        {askAnswer}
+                      </div>
+                    )}
+                  </section>
+                )}
+              </div>
+
+              {/* Right Persistent Side Rail */}
+              <aside className="lg:col-span-4 space-y-4">
+                <div className="nb-card bg-[#ffe17c] rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h4 className="nb-heading text-lg font-extrabold uppercase text-black">
+                      Quick Predict
+                    </h4>
+                    <span className="px-2 py-0.5 bg-white border-2 border-black rounded text-[10px] font-extrabold">
+                      Ov {match.nextUnlockableOver}
+                    </span>
+                  </div>
+                  <p className="text-xs font-bold text-black">
+                    Runs in next over? +10 exact, +3 adjacent.
                   </p>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2">
-                  {(["0-5", "6-10", "11+"] as const).map((bucket) => {
-                    const selected = nextOverPrediction?.bucket === bucket;
-                    return (
+                  <div className="grid grid-cols-3 gap-2">
+                    {(["0-5", "6-10", "11+"] as const).map((bucket) => (
                       <button
                         key={bucket}
                         type="button"
                         disabled={predBusy || Boolean(nextOverPrediction)}
                         onClick={() => handlePredict(bucket)}
-                        className={`py-3 rounded-xl font-black text-sm border transition-all ${
-                          selected
-                            ? "bg-emerald-600/30 border-emerald-400 text-emerald-200"
-                            : "bg-slate-800 hover:bg-indigo-600 border-white/10 text-white disabled:opacity-50"
+                        className={`nb-btn py-2 text-xs font-extrabold cursor-pointer disabled:opacity-60 ${
+                          nextOverPrediction?.bucket === bucket
+                            ? "bg-black text-[#ffe17c]"
+                            : "bg-white text-black"
                         }`}
                       >
-                        {bucket} runs
+                        {bucket}
                       </button>
-                    );
-                  })}
-                </div>
-
-                {predFeedback && (
-                  <p role="status" className="text-xs text-emerald-400 font-semibold">
-                    {predFeedback}
-                  </p>
-                )}
-                {predError && (
-                  <p role="alert" className="text-xs text-rose-400 font-semibold">
-                    {predError}
-                  </p>
-                )}
-
-                {myPredictions.length > 0 && (
-                  <div className="pt-2 border-t border-white/10 space-y-1">
-                    <h4 className="text-[11px] font-black uppercase text-slate-400">
-                      Your Predictions
-                    </h4>
-                    {myPredictions.slice(0, 6).map((p) => (
-                      <div
-                        key={p.id}
-                        className="flex justify-between text-xs text-slate-200"
-                      >
-                        <span>
-                          Inn {p.innings} Ov {p.over}: <strong>{p.bucket}</strong>
-                        </span>
-                        <span className="font-bold">
-                          {p.scored
-                            ? `${p.actualRuns} runs · +${p.points} pts`
-                            : "Pending"}
-                        </span>
-                      </div>
                     ))}
                   </div>
-                )}
-              </section>
-            )}
+                </div>
 
-            {/* Tab: Leaderboard */}
-            {tab === "board" && (
-              <section
-                aria-label="Prediction leaderboard"
-                className="bg-slate-900 border border-white/10 rounded-2xl p-4"
-              >
-                {leaderboard.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-6">
-                    No predictions scored yet. Place the first prediction!
-                  </p>
-                ) : (
-                  <ol className="space-y-2">
-                    {leaderboard.map((row) => (
-                      <li
-                        key={row.userId}
-                        className="flex items-center justify-between bg-slate-800/60 border border-white/5 rounded-xl px-3 py-2 text-xs"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="font-black text-amber-400 w-6">
-                            #{row.rank}
-                          </span>
-                          <span className="font-bold text-white truncate">
-                            {row.name}
-                          </span>
-                        </div>
-                        <div className="text-right tabular-nums">
-                          <span className="font-black text-emerald-400">
-                            {row.points} pts
-                          </span>
-                          <span className="text-[10px] text-slate-400 ml-2">
-                            {row.exactHits} exact
-                          </span>
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </section>
-            )}
-
-            {/* Tab: Fan Chat */}
-            {tab === "chat" && (
-              <section
-                aria-label="Live fan chat"
-                className="bg-slate-900 border border-white/10 rounded-2xl p-3 space-y-3"
-              >
-                <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
-                  {chatMessages.length === 0 ? (
-                    <p className="text-xs text-slate-400 text-center py-6">
-                      No messages yet. Cheer for your team!
+                <div className="nb-card bg-white rounded-2xl p-4 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <h4 className="nb-heading text-lg font-extrabold uppercase text-black">
+                      Top Predictors
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setTab("board")}
+                      className="text-xs font-extrabold underline text-black cursor-pointer"
+                    >
+                      View all
+                    </button>
+                  </div>
+                  {leaderboard.length === 0 ? (
+                    <p className="text-xs font-medium text-[#272727]">
+                      Scores appear after the first completed over.
                     </p>
                   ) : (
-                    chatMessages.map((msg) => (
-                      <div
-                        key={msg.id}
-                        className="bg-slate-800/70 rounded-xl px-3 py-2 text-xs"
-                      >
-                        <span className="font-black text-cyan-300">
-                          {msg.userName}:{" "}
-                        </span>
-                        <span className="text-slate-100">{msg.text}</span>
-                      </div>
-                    ))
+                    <div className="space-y-1.5">
+                      {leaderboard.slice(0, 3).map((row) => (
+                        <div
+                          key={row.userId}
+                          className="flex items-center justify-between bg-[#f4f4f5] border-2 border-black rounded-lg px-2.5 py-1.5 text-xs font-bold text-black"
+                        >
+                          <span className="truncate">
+                            #{row.rank} {row.name}
+                          </span>
+                          <span className="font-black shrink-0 ml-2">
+                            {row.points}p
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   )}
                 </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+      )}
 
-                {chatError && (
-                  <p role="alert" className="text-xs text-rose-400 font-semibold">
-                    {chatError}
-                  </p>
-                )}
+      {/* Problem vs Solution Section */}
+      <section className="bg-white border-b-2 border-black py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-[#f4f4f5] border-2 border-dashed border-[#272727] rounded-3xl p-6 sm:p-8 opacity-75">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase mb-4">
+              Legacy Scoreboards
+            </span>
+            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-black mb-4">
+              Lagging feeds break the moment.
+            </h3>
+            <ul className="space-y-2.5 text-sm font-bold text-[#272727]">
+              <li>✕ Blind polling drops wickets on flaky mobile networks</li>
+              <li>✕ Global scans stall when thousands open one match</li>
+              <li>✕ Chat floods with spam and unmoderated abuse</li>
+              <li>✕ AI wrappers hallucinate runs, averages, and trivia</li>
+            </ul>
+          </div>
 
-                <form onSubmit={handleSendChat} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    placeholder={
-                      user ? "Say something (5 msgs / 10s, moderated)..." : "Log in to chat..."
-                    }
-                    aria-label="Fan chat message"
-                    className="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={chatBusy}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white disabled:opacity-50"
-                  >
-                    Send
-                  </button>
-                </form>
-              </section>
-            )}
+          <div className="nb-card-lg bg-[#ffe17c] rounded-3xl p-6 sm:p-8">
+            <span className="inline-block px-3 py-1 bg-black text-[#ffe17c] border-2 border-black rounded-full text-xs font-extrabold uppercase mb-4">
+              Krikbuzz Live
+            </span>
+            <h3 className="nb-heading text-2xl sm:text-3xl font-extrabold text-black mb-4">
+              Deterministic speed. Real fun.
+            </h3>
+            <ul className="space-y-2.5 text-sm font-bold text-black">
+              <li>✓ Strict seq replay fills every missed ball in order</li>
+              <li>✓ Per-match WS rooms + Redis Pub/Sub scale horizontally</li>
+              <li>✓ 5/10s rate limit + instant HTTP 422 abuse moderation</li>
+              <li>✓ Numeric grounding guard blocks invented AI numbers</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
-            {/* Tab: Ask the Match + Voice (Bonus) */}
-            {tab === "ask" && (
-              <section
-                aria-label="Ask the match AI"
-                className="bg-slate-900 border border-white/10 rounded-2xl p-4 space-y-3"
+      {/* 3-Column Feature Grid */}
+      <section className="nb-dots border-b-2 border-black py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <h2 className="nb-heading text-3xl sm:text-4xl font-extrabold uppercase text-black">
+              Engineered for Match-Day Spikes
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {FEATURE_CARDS.map((card) => (
+              <div
+                key={card.title}
+                className="nb-feature-card nb-card bg-white rounded-2xl p-5 space-y-3"
               >
-                <div className="flex flex-wrap gap-1.5">
-                  {[
-                    "Who is the top scorer?",
-                    "Who is the top bowler?",
-                    "What is the current run rate?",
-                    "How many sixes and fours?",
-                  ].map((preset) => (
-                    <button
-                      key={preset}
-                      type="button"
-                      onClick={() => {
-                        setAskInput(preset);
-                        submitAskQuestion(preset);
-                      }}
-                      className="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-white/10 text-[11px] font-semibold text-slate-200"
-                    >
-                      {preset}
-                    </button>
-                  ))}
+                <div className="nb-icon-box w-14 h-14 bg-[#b7c6c2] border-2 border-black rounded-xl flex items-center justify-center text-2xl transition-colors">
+                  {card.icon}
                 </div>
+                <h3 className="nb-heading text-2xl font-extrabold text-black">
+                  {card.title}
+                </h3>
+                <p className="text-sm font-medium text-[#272727] leading-relaxed">
+                  {card.body}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    submitAskQuestion(askInput);
-                  }}
-                  className="flex gap-2"
+      {/* Dark Mode: How Reconnect Replay Works */}
+      <section className="bg-[#171e19] text-white border-b-2 border-black py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto space-y-8">
+          <div className="text-center">
+            <h2 className="nb-heading text-3xl sm:text-4xl font-extrabold uppercase text-white">
+              How Reconnect Replay Works
+            </h2>
+          </div>
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute top-12 left-[16%] right-[16%] h-1 bg-[#272727]"
+            />
+            {[
+              {
+                num: "01",
+                title: "Queue Live Frames",
+                desc: "Socket joins room immediately and buffers any live balls arriving during handshake.",
+                borderColor: "#b7c6c2",
+              },
+              {
+                num: "02",
+                title: "Replay Missed Seq",
+                desc: "Postgres returns every ball with seq > since in strict ascending order.",
+                borderColor: "#ffe17c",
+              },
+              {
+                num: "03",
+                title: "Drain & Stream Live",
+                desc: "Deduplicate by seq, flush the buffer, and switch seamlessly to live sub-second delivery.",
+                borderColor: "#ffffff",
+              },
+            ].map((step) => (
+              <div
+                key={step.num}
+                className="relative flex flex-col items-center text-center space-y-3"
+              >
+                <div
+                  style={{ borderColor: step.borderColor }}
+                  className="w-24 h-24 rounded-full bg-[#171e19] border-4 flex items-center justify-center nb-heading text-3xl font-extrabold text-white z-10"
                 >
-                  <input
-                    type="text"
-                    value={askInput}
-                    onChange={(e) => setAskInput(e.target.value)}
-                    placeholder="Ask strictly from stored match data..."
-                    aria-label="Ask a question about this match"
-                    className="flex-1 bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-400"
-                  />
-                  {speechSupported && (
-                    <button
-                      type="button"
-                      onClick={handleToggleVoice}
-                      aria-label={listening ? "Stop voice input" : "Ask with voice"}
-                      aria-pressed={listening}
-                      className={`px-3 py-2 rounded-xl text-xs font-bold border ${
-                        listening
-                          ? "bg-rose-600 text-white border-rose-400 animate-pulse"
-                          : "bg-slate-800 text-slate-200 border-white/10 hover:bg-slate-700"
-                      }`}
-                    >
-                      {listening ? "⏹" : "🎤"}
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={askBusy}
-                    className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-black text-white disabled:opacity-50"
-                  >
-                    Ask
-                  </button>
-                </form>
+                  {step.num}
+                </div>
+                <h3 className="nb-heading text-xl font-extrabold text-[#ffe17c]">
+                  {step.title}
+                </h3>
+                <p className="text-sm text-[#b7c6c2] max-w-xs font-medium">
+                  {step.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
 
-                {askBusy && (
-                  <p role="status" className="text-xs text-slate-400 animate-pulse">
-                    Checking stored match data...
-                  </p>
-                )}
-                {askError && (
-                  <p role="alert" className="text-xs text-rose-400 font-semibold">
-                    {askError}
-                  </p>
-                )}
-                {askAnswer && (
-                  <div
-                    role="status"
-                    className="bg-slate-950 border border-amber-500/30 rounded-xl p-3 text-xs text-slate-100 leading-relaxed"
-                  >
-                    {askAnswer}
-                  </div>
-                )}
-              </section>
-            )}
-          </>
-        )}
-      </div>
+      {/* 3-Column Use Case Personas Bento */}
+      <section className="bg-white border-b-2 border-black py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div className="nb-card bg-[#b7c6c2] rounded-2xl p-6 space-y-3">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+              Fans
+            </span>
+            <h3 className="nb-heading text-2xl font-extrabold text-black">
+              Never Miss a Wicket
+            </h3>
+            <p className="text-sm font-medium text-black">
+              Live mobile scoreboard, wicket push alerts, offline PWA cache, and
+              friendly over predictions.
+            </p>
+          </div>
+          <div className="nb-card-lg bg-[#ffe17c] rounded-2xl p-6 space-y-3">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+              Admins
+            </span>
+            <h3 className="nb-heading text-2xl font-extrabold text-black">
+              Control Live Demos
+            </h3>
+            <p className="text-sm font-medium text-black">
+              Server-enforced admin role unlocks ball simulation, safe fan-chat
+              moderation, and repeatable benchmarks.
+            </p>
+          </div>
+          <div className="nb-card bg-[#272727] text-white rounded-2xl p-6 space-y-3">
+            <span className="inline-block px-3 py-1 bg-white border-2 border-black rounded-full text-xs font-extrabold uppercase text-black">
+              Engineers
+            </span>
+            <h3 className="nb-heading text-2xl font-extrabold text-white">
+              Scale Without Sweat
+            </h3>
+            <p className="text-sm font-medium text-[#b7c6c2]">
+              Docker Compose runs 2 hub instances backed by Redis Pub/Sub and
+              PostgreSQL transactional sequencing.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      {/* Auth Modal */}
+      {/* Testimonials Strip (Asymmetric Corners) */}
+      <section className="bg-[#b7c6c2] border-b-2 border-black py-12 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-5">
+          {TESTIMONIALS.map((t) => (
+            <blockquote
+              key={t.name}
+              className="nb-card bg-white rounded-tr-3xl rounded-bl-3xl rounded-tl-[2px] rounded-br-[2px] p-6 space-y-3"
+            >
+              <div
+                aria-label="5 out of 5 stars"
+                className="text-lg tracking-widest"
+                style={{ color: "#ffbc2e" }}
+              >
+                ★★★★★
+              </div>
+              <p className="text-sm font-bold text-black leading-relaxed">
+                &ldquo;{t.quote}&rdquo;
+              </p>
+              <footer className="text-xs font-extrabold text-[#171e19] uppercase">
+                {t.name} · {t.role}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </section>
+
+      {/* Final CTA */}
+      <section className="nb-dots border-b-2 border-black py-12 px-4 sm:px-6 text-center">
+        <div className="max-w-3xl mx-auto space-y-5">
+          <h2 className="nb-heading text-4xl sm:text-5xl font-extrabold uppercase text-black leading-tight">
+            Ready for the Next Over?
+          </h2>
+          <p className="text-sm sm:text-base font-bold text-black">
+            Jump straight into predictions, fan chat, or Ask Match AI.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                if (user) jumpToTab("predict");
+                else {
+                  setAuthError(null);
+                  setAuthMode("signup");
+                }
+              }}
+              className="nb-btn-lg bg-black text-white px-8 py-4 text-sm font-extrabold uppercase cursor-pointer"
+            >
+              {user ? "Make a Prediction" : "Create Free Fan Account"}
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* 4-Column Charcoal Footer */}
+      <footer className="bg-[#171e19] text-white py-10 px-4 sm:px-6">
+        <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-xs">
+          <div className="space-y-2 col-span-2 md:col-span-1">
+            <div className="nb-heading text-xl font-extrabold text-[#ffe17c] uppercase">
+              Krikbuzz Live
+            </div>
+            <p className="text-[#b7c6c2] font-medium leading-relaxed">
+              Part of CricPulse — real-time cricket scoring, replay, and grounded
+              AI commentary.
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <h4 className="font-extrabold uppercase text-[#ffe17c] mb-2">
+              Match Centre
+            </h4>
+            <button
+              type="button"
+              onClick={() => jumpToTab("feed")}
+              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+            >
+              Ball-by-Ball Feed
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToTab("predict")}
+              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+            >
+              Over Predictions
+            </button>
+            <button
+              type="button"
+              onClick={() => jumpToTab("board")}
+              className="block text-[#b7c6c2] hover:text-white cursor-pointer"
+            >
+              Leaderboard
+            </button>
+          </div>
+          <div className="space-y-1.5">
+            <h4 className="font-extrabold uppercase text-[#ffe17c] mb-2">
+              Platform
+            </h4>
+            <div className="text-[#b7c6c2]">WebSocket Replay</div>
+            <div className="text-[#b7c6c2]">Redis Pub/Sub (G1)</div>
+            <div className="text-[#b7c6c2]">Offline PWA Mode</div>
+          </div>
+          <div className="space-y-2">
+            <h4 className="font-extrabold uppercase text-[#ffe17c]">Connect</h4>
+            <div className="flex gap-2">
+              {["X", "GH", "YT"].map((label) => (
+                <span
+                  key={label}
+                  className="w-10 h-10 bg-[#272727] border-2 border-[#b7c6c2] rounded-lg flex items-center justify-center font-extrabold text-white hover:bg-[#ffe17c] hover:text-black hover:border-black transition-colors cursor-default"
+                >
+                  {label}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Auth Modal (Neo-Brutalist) */}
       {authMode && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={authMode === "signup" ? "Sign up" : "Log in"}
-          className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-[600] flex items-center justify-center p-4"
+          className="fixed inset-0 bg-black/70 z-[600] flex items-center justify-center p-4"
         >
           <form
             onSubmit={handleAuthSubmit}
-            className="w-full max-w-sm bg-slate-900 border border-white/10 rounded-2xl p-5 space-y-3 shadow-2xl"
+            className="nb-card-lg w-full max-w-sm bg-white rounded-2xl p-6 space-y-4 text-black"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-white">
+            <div className="flex items-center justify-between border-b-2 border-black pb-2">
+              <h3 className="nb-heading text-2xl font-extrabold uppercase text-black">
                 {authMode === "signup" ? "Create Fan Account" : "Log in"}
               </h3>
               <button
                 type="button"
                 onClick={() => setAuthMode(null)}
                 aria-label="Close auth dialog"
-                className="text-slate-400 hover:text-white text-sm font-bold"
+                className="w-8 h-8 bg-[#ffe17c] border-2 border-black rounded-lg font-black text-black cursor-pointer"
               >
                 ✕
               </button>
@@ -1309,7 +2072,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
                 onChange={(e) => setAuthName(e.target.value)}
                 placeholder="Your name"
                 aria-label="Name"
-                className="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+                className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
               />
             )}
             <input
@@ -1319,7 +2082,7 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               onChange={(e) => setAuthEmail(e.target.value)}
               placeholder="Email"
               aria-label="Email"
-              className="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
             />
             <input
               type="password"
@@ -1329,17 +2092,20 @@ export const KrikbuzzLive: React.FC<KrikbuzzLiveProps> = ({
               onChange={(e) => setAuthPassword(e.target.value)}
               placeholder="Password (min 6 chars)"
               aria-label="Password"
-              className="w-full bg-slate-950 border border-white/15 rounded-xl px-3 py-2 text-xs text-white"
+              className="w-full bg-white border-2 border-black rounded-xl px-3.5 py-2.5 text-sm font-medium text-black focus:outline-none focus:bg-[#ffe17c]"
             />
             {authError && (
-              <p role="alert" className="text-xs text-rose-400 font-semibold">
+              <p
+                role="alert"
+                className="nb-card bg-[#171e19] text-[#ffe17c] rounded-xl px-3 py-2 text-xs font-bold"
+              >
                 {authError}
               </p>
             )}
             <button
               type="submit"
               disabled={authBusy}
-              className="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white disabled:opacity-50"
+              className="nb-btn w-full py-3 bg-black text-white text-sm font-extrabold uppercase cursor-pointer disabled:opacity-50"
             >
               {authBusy
                 ? "Please wait..."

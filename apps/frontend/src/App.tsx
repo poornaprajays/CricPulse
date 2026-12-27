@@ -1446,48 +1446,64 @@ const App: React.FC = () => {
     <div className="h-[100dvh] max-h-[100dvh] w-full flex flex-col bg-slate-950 font-sans text-slate-100 overflow-hidden">
       {/* Global Header Switcher - Always Visible & Clickable */}
       <div
-        className="bg-slate-950/80 backdrop-blur-md shrink-0 border-b border-white/10 z-[500] sticky top-0 shadow-md w-full"
+        className={`shrink-0 z-[500] sticky top-0 w-full transition-colors ${
+          view === "LIVE"
+            ? "bg-[#ffe17c] border-b-2 border-black text-black"
+            : "bg-slate-950/80 backdrop-blur-md border-b border-white/10 shadow-md"
+        }`}
         style={{ paddingTop: "max(env(safe-area-inset-top), 0.375rem)" }}
       >
-        <div className="max-w-5xl mx-auto w-full px-2 min-[380px]:px-3 py-1.5 md:py-2 flex justify-between items-center gap-2">
+        <div className="max-w-6xl mx-auto w-full px-2 min-[380px]:px-3 py-1.5 md:py-2 flex justify-between items-center gap-2">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-none min-w-0 max-w-full">
-            <div className="flex bg-slate-900/90 p-0.5 min-[380px]:p-1 rounded-full border border-white/10 shrink-0 gap-0.5 min-[380px]:gap-1 shadow-inner">
+            <div
+              className={`flex p-0.5 min-[380px]:p-1 shrink-0 gap-0.5 min-[380px]:gap-1 ${
+                view === "LIVE"
+                  ? "bg-white border-2 border-black rounded-xl nb-shadow-4"
+                  : "bg-slate-900/90 rounded-full border border-white/10 shadow-inner"
+              }`}
+            >
               <button
                 onClick={() => handleViewClick("VIEWER")}
-                className={`px-2 min-[380px]:px-3 py-1.5 md:px-5 md:py-2 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap rounded-full ${
-                  view === "VIEWER"
-                    ? "text-cyan-400 bg-cyan-500/25 border border-cyan-400/60 shadow-[0_0_14px_rgba(6,182,212,0.4)]"
-                    : "text-slate-400 hover:text-cyan-300 hover:bg-white/5 border border-transparent font-semibold"
+                className={`px-2 min-[380px]:px-3 py-1.5 md:px-4 md:py-1.5 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap ${
+                  view === "LIVE"
+                    ? "rounded-lg text-black hover:bg-[#ffe17c] border-2 border-transparent"
+                    : view === "VIEWER"
+                      ? "rounded-full text-cyan-400 bg-cyan-500/25 border border-cyan-400/60 shadow-[0_0_14px_rgba(6,182,212,0.4)]"
+                      : "rounded-full text-slate-400 hover:text-cyan-300 hover:bg-white/5 border border-transparent font-semibold"
                 }`}
               >
                 VIEWER 🌍
               </button>
               <button
                 onClick={() => handleViewClick("SCORER")}
-                className={`px-2 min-[380px]:px-3 py-1.5 md:px-5 md:py-2 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap rounded-full ${
-                  view === "SCORER"
-                    ? "text-emerald-400 bg-emerald-500/25 border border-emerald-400/60 shadow-[0_0_14px_rgba(16,185,129,0.4)]"
-                    : "text-slate-400 hover:text-emerald-300 hover:bg-white/5 border border-transparent font-semibold"
+                className={`px-2 min-[380px]:px-3 py-1.5 md:px-4 md:py-1.5 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap ${
+                  view === "LIVE"
+                    ? "rounded-lg text-black hover:bg-[#ffe17c] border-2 border-transparent"
+                    : view === "SCORER"
+                      ? "rounded-full text-emerald-400 bg-emerald-500/25 border border-emerald-400/60 shadow-[0_0_14px_rgba(16,185,129,0.4)]"
+                      : "rounded-full text-slate-400 hover:text-emerald-300 hover:bg-white/5 border border-transparent font-semibold"
                 }`}
               >
                 SCORER 🎮
               </button>
               <button
                 onClick={() => handleViewClick("CHAT")}
-                className={`px-2 min-[380px]:px-3 py-1.5 md:px-5 md:py-2 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap rounded-full ${
-                  view === "CHAT"
-                    ? "text-amber-400 bg-amber-500/25 border border-amber-400/60 shadow-[0_0_14px_rgba(245,158,11,0.4)]"
-                    : "text-slate-400 hover:text-amber-300 hover:bg-white/5 border border-transparent font-semibold"
+                className={`px-2 min-[380px]:px-3 py-1.5 md:px-4 md:py-1.5 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap ${
+                  view === "LIVE"
+                    ? "rounded-lg text-black hover:bg-[#ffe17c] border-2 border-transparent"
+                    : view === "CHAT"
+                      ? "rounded-full text-amber-400 bg-amber-500/25 border border-amber-400/60 shadow-[0_0_14px_rgba(245,158,11,0.4)]"
+                      : "rounded-full text-slate-400 hover:text-amber-300 hover:bg-white/5 border border-transparent font-semibold"
                 }`}
               >
                 CHAT BOT ✨
               </button>
               <button
                 onClick={() => handleViewClick("LIVE")}
-                className={`px-2 min-[380px]:px-3 py-1.5 md:px-5 md:py-2 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap rounded-full ${
+                className={`px-2 min-[380px]:px-3 py-1.5 md:px-4 md:py-1.5 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap ${
                   view === "LIVE"
-                    ? "text-rose-400 bg-rose-500/25 border border-rose-400/60 shadow-[0_0_14px_rgba(244,63,94,0.4)]"
-                    : "text-slate-400 hover:text-rose-300 hover:bg-white/5 border border-transparent font-semibold"
+                    ? "rounded-lg text-[#ffe17c] bg-black border-2 border-black"
+                    : "rounded-full text-slate-400 hover:text-rose-300 hover:bg-white/5 border border-transparent font-semibold"
                 }`}
               >
                 LIVE 🔥
