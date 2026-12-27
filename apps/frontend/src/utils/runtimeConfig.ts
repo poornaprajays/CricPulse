@@ -7,7 +7,9 @@ export type CricScoreEnvKey =
   | "VITE_COGNITO_CLIENT_ID"
   | "VITE_COGNITO_DOMAIN"
   | "VITE_SENTRY_DSN"
-  | "VITE_DEFAULT_EMAIL";
+  | "VITE_DEFAULT_EMAIL"
+  | "VITE_KRIKBUZZ_API_URL"
+  | "VITE_KRIKBUZZ_WS_URL";
 
 declare global {
   interface Window {

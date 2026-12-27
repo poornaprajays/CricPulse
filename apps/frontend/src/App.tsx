@@ -39,6 +39,7 @@ const ChatComponent = React.lazy(() =>
     default: ChatComponent,
   })),
 );
+const KrikbuzzLive = React.lazy(() => import("./components/KrikbuzzLive"));
 
 // Key helper for saving match state by email
 const getMatchStateKey = (email: string) =>
@@ -211,7 +212,7 @@ const App: React.FC = () => {
 
   // Auto-position cursor before @gmail.com when modal opens
   const [view, setView] = useState<
-    "VIEWER" | "SCORER" | "ADMIN_PANEL" | "CHAT"
+    "VIEWER" | "SCORER" | "ADMIN_PANEL" | "CHAT" | "LIVE"
   >(() => (safeSessionStorageGet("last_view") as any) || "VIEWER");
   const [showMatchMenu, setShowMatchMenu] = useState(false);
   const matchMenuRef = useRef<HTMLDivElement>(null);
@@ -1133,7 +1134,7 @@ const App: React.FC = () => {
     }
   };
 
-  const handleViewClick = (target: "VIEWER" | "SCORER" | "ADMIN" | "CHAT") => {
+  const handleViewClick = (target: "VIEWER" | "SCORER" | "ADMIN" | "CHAT" | "LIVE") => {
     if (target === "VIEWER") {
       setScorecardDismissRequest((request) => request + 1);
       setActiveViewerMatchId(null);
@@ -1480,6 +1481,16 @@ const App: React.FC = () => {
                 }`}
               >
                 CHAT BOT ✨
+              </button>
+              <button
+                onClick={() => handleViewClick("LIVE")}
+                className={`px-2 min-[380px]:px-3 py-1.5 md:px-5 md:py-2 font-black text-[11px] min-[380px]:text-xs md:text-sm tracking-normal min-[380px]:tracking-wide transition-all whitespace-nowrap rounded-full ${
+                  view === "LIVE"
+                    ? "text-rose-400 bg-rose-500/25 border border-rose-400/60 shadow-[0_0_14px_rgba(244,63,94,0.4)]"
+                    : "text-slate-400 hover:text-rose-300 hover:bg-white/5 border border-transparent font-semibold"
+                }`}
+              >
+                LIVE 🔥
               </button>
             </div>
           </div>
@@ -2310,6 +2321,7 @@ const App: React.FC = () => {
               />
             </div>
           )}
+          {view === "LIVE" && <KrikbuzzLive />}
         </React.Suspense>
       </div>
       {alertMessage && (

@@ -153,7 +153,7 @@ describe("App Component & Auth Utilities", () => {
       expect(screen.queryByText(/No account needed/i)).not.toBeInTheDocument();
     });
 
-    it("keeps top navigation bar clean with exactly 3 primary tabs and no standalone SIGN IN button", async () => {
+    it("keeps top navigation bar clean with primary tabs including LIVE and no standalone SIGN IN button", async () => {
       await act(async () => {
         render(<App />);
       });
@@ -166,6 +166,9 @@ describe("App Component & Auth Utilities", () => {
       ).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: /CHAT BOT ✨/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /LIVE 🔥/i }),
       ).toBeInTheDocument();
 
       // Top nav bar should not contain a separate SIGN IN tab
